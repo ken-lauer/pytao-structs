@@ -11,11 +11,11 @@ import functools  # noqa: F401
 import logging
 import textwrap
 from typing import (
-    cast,
     Annotated,  # noqa: F401
     Any,
     ClassVar,
     Literal,  # noqa: F401
+    cast,
 )
 
 import numpy as np
@@ -23,7 +23,6 @@ import pydantic  # noqa: F401
 from pytao import Tao
 from rich.pretty import pretty_repr
 from typing_extensions import Self
-
 
 # TODO: this code is partly duplicated with TaoSettableModel; refactor
 logger = logging.getLogger(__name__)

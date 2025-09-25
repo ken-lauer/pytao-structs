@@ -12,21 +12,22 @@ import logging
 import re
 import textwrap
 from typing import (
-    cast,
     Annotated,
     Any,
     ClassVar,
+    Generator,
     Literal,  # noqa: F401
+    NamedTuple,
     Sequence,
+    cast,
 )
 
 import numpy as np
 import pydantic
-
+from pydantic.fields import FieldInfo
 from pytao import Tao
 from rich.pretty import pretty_repr
 from typing_extensions import Self
-
 
 logger = logging.getLogger(__name__)
 
@@ -153,6 +154,20 @@ class TaoModel(
         return pretty_repr(self)
 
 
+class SetField(NamedTuple):
+    attr: str
+    idx: int | None
+    fld: FieldInfo
+    value: Any
+
+
+def _fix_tao_attr_name(item: SetField) -> str:
+    tao_name = item.fld.serialization_alias or item.attr
+    if item.idx is None:
+        return tao_name
+    return f"{tao_name}({item.idx + 1})"
+
+
 class TaoSettableModel(TaoModel):
     """
     A helper base class which allows for setting Tao parameters based on
@@ -165,29 +180,32 @@ class TaoSettableModel(TaoModel):
     _tao_set_name_: ClassVar[str] = ""
 
     @property
-    def settable_fields(self) -> list[str]:
+    def settable_fields(self) -> dict[str, FieldInfo]:
         """Names of all 'settable' (modifiable) fields."""
-        return [attr for attr, field_info in self.model_fields.items() if not field_info.frozen]
+        return {
+            attr: field_info
+            for attr, field_info in self.model_fields.items()
+            if not field_info.frozen
+        }
 
     @property
-    def _all_attributes_to_set(self):
-        for attr in self.settable_fields:
+    def _all_attributes_to_set(self) -> Generator[SetField, None, None]:
+        for attr, fld in self.settable_fields.items():
             value = getattr(self, attr)
 
             if attr in self._tao_skip_if_0_ and value == 0:
                 continue
 
             if np.isscalar(value):
-                yield attr, None, value
+                yield SetField(attr, None, fld, value)
             else:
                 for index, val in enumerate(value):
-                    yield attr, index, val
+                    yield SetField(attr, index, fld, val)
 
-    def _get_changed_attributes(self, tao: Tao):
+    def _get_changed_attributes(self, tao: Tao) -> Generator[SetField, None, None]:
         current = self.query(tao)
 
-        cmds = []
-        for attr, index, value in self._all_attributes_to_set:
+        for attr, index, fld, value in self._all_attributes_to_set:
             current_value = getattr(current, attr)
             new_value = getattr(self, attr)
             if index is not None:
@@ -195,9 +213,7 @@ class TaoSettableModel(TaoModel):
                 current_value = current_value[index]
 
             if not _check_equality(current_value, new_value):
-                yield attr, index, value
-
-        return cmds
+                yield SetField(attr, index, fld, value)
 
     @staticmethod
     def _make_set_value(value) -> str:
@@ -224,17 +240,15 @@ class TaoSettableModel(TaoModel):
         """
         cmds = []
         if tao is not None:
-            attrs = self._get_changed_attributes(tao)
+            to_set = self._get_changed_attributes(tao)
         else:
-            attrs = self._all_attributes_to_set
+            to_set = self._all_attributes_to_set
 
         set_name = self._tao_set_name_ or self._tao_command_attr_
-        for attr, index, value in attrs:
-            set_value = self._make_set_value(value)
-            if index is None:
-                cmds.append(f"set {set_name} {attr} = {set_value}")
-            else:
-                cmds.append(f"set {set_name} {attr}({index + 1}) = {set_value}")
+        for item in to_set:
+            tao_attr_name = _fix_tao_attr_name(item)
+            set_value = self._make_set_value(item.value)
+            cmds.append(f"set {set_name} {tao_attr_name} = {set_value}")
 
         if self.model_extra:
             logger.warning(

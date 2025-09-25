@@ -755,6 +755,9 @@ class Beginning_EleAttributes(TaoAttributesModel):
     spin_dn_dpz_x : float
     spin_dn_dpz_y : float
     spin_dn_dpz_z : float
+    spin_x_stored : float
+    spin_y_stored : float
+    spin_z_stored : float
     units : dict[str, str]
         Per-attribute unit information.
     x_stored : float
@@ -826,6 +829,9 @@ class Beginning_EleAttributes(TaoAttributesModel):
     spin_dn_dpz_x: float = ROField(default=0.0, attr="spin_dn_dpz_x", tao_name="SPIN_DN_DPZ_X")
     spin_dn_dpz_y: float = ROField(default=0.0, attr="spin_dn_dpz_y", tao_name="SPIN_DN_DPZ_Y")
     spin_dn_dpz_z: float = ROField(default=0.0, attr="spin_dn_dpz_z", tao_name="SPIN_DN_DPZ_Z")
+    spin_x_stored: float = ROField(default=0.0, attr="spin_x_stored", tao_name="SPIN_X_STORED")
+    spin_y_stored: float = ROField(default=0.0, attr="spin_y_stored", tao_name="SPIN_Y_STORED")
+    spin_z_stored: float = ROField(default=0.0, attr="spin_z_stored", tao_name="SPIN_Z_STORED")
     units: dict[str, str] = ROField(
         default=None, description="Per-attribute unit information.", attr="", tao_name="units"
     )

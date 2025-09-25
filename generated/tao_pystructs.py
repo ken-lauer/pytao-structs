@@ -15,12 +15,15 @@ from typing import (
     Annotated,
     Any,
     ClassVar,
+    Generator,
+    NamedTuple,
     Sequence,
     cast,
 )
 
 import numpy as np
 import pydantic
+from pydantic.fields import FieldInfo
 from pytao import Tao
 from rich.pretty import pretty_repr
 from typing_extensions import Self
@@ -150,6 +153,20 @@ class TaoModel(
         return pretty_repr(self)
 
 
+class SetField(NamedTuple):
+    attr: str
+    idx: int | None
+    fld: FieldInfo
+    value: Any
+
+
+def _fix_tao_attr_name(item: SetField) -> str:
+    tao_name = item.fld.serialization_alias or item.attr
+    if item.idx is None:
+        return tao_name
+    return f"{tao_name}({item.idx + 1})"
+
+
 class TaoSettableModel(TaoModel):
     """
     A helper base class which allows for setting Tao parameters based on
@@ -162,29 +179,32 @@ class TaoSettableModel(TaoModel):
     _tao_set_name_: ClassVar[str] = ""
 
     @property
-    def settable_fields(self) -> list[str]:
+    def settable_fields(self) -> dict[str, FieldInfo]:
         """Names of all 'settable' (modifiable) fields."""
-        return [attr for attr, field_info in self.model_fields.items() if not field_info.frozen]
+        return {
+            attr: field_info
+            for attr, field_info in self.model_fields.items()
+            if not field_info.frozen
+        }
 
     @property
-    def _all_attributes_to_set(self):
-        for attr in self.settable_fields:
+    def _all_attributes_to_set(self) -> Generator[SetField, None, None]:
+        for attr, fld in self.settable_fields.items():
             value = getattr(self, attr)
 
             if attr in self._tao_skip_if_0_ and value == 0:
                 continue
 
             if np.isscalar(value):
-                yield attr, None, value
+                yield SetField(attr, None, fld, value)
             else:
                 for index, val in enumerate(value):
-                    yield attr, index, val
+                    yield SetField(attr, index, fld, val)
 
-    def _get_changed_attributes(self, tao: Tao):
+    def _get_changed_attributes(self, tao: Tao) -> Generator[SetField, None, None]:
         current = self.query(tao)
 
-        cmds = []
-        for attr, index, value in self._all_attributes_to_set:
+        for attr, index, fld, value in self._all_attributes_to_set:
             current_value = getattr(current, attr)
             new_value = getattr(self, attr)
             if index is not None:
@@ -192,9 +212,7 @@ class TaoSettableModel(TaoModel):
                 current_value = current_value[index]
 
             if not _check_equality(current_value, new_value):
-                yield attr, index, value
-
-        return cmds
+                yield SetField(attr, index, fld, value)
 
     @staticmethod
     def _make_set_value(value) -> str:
@@ -221,17 +239,15 @@ class TaoSettableModel(TaoModel):
         """
         cmds = []
         if tao is not None:
-            attrs = self._get_changed_attributes(tao)
+            to_set = self._get_changed_attributes(tao)
         else:
-            attrs = self._all_attributes_to_set
+            to_set = self._all_attributes_to_set
 
         set_name = self._tao_set_name_ or self._tao_command_attr_
-        for attr, index, value in attrs:
-            set_value = self._make_set_value(value)
-            if index is None:
-                cmds.append(f"set {set_name} {attr} = {set_value}")
-            else:
-                cmds.append(f"set {set_name} {attr}({index + 1}) = {set_value}")
+        for item in to_set:
+            tao_attr_name = _fix_tao_attr_name(item)
+            set_value = self._make_set_value(item.value)
+            cmds.append(f"set {set_name} {tao_attr_name} = {set_value}")
 
         if self.model_extra:
             logger.warning(
@@ -492,19 +508,37 @@ class BeamInit(TaoSettableModel):
         Correlation of Pz with long position.
     dt_bunch : float
         Time between bunches.
-    ellipse_n_ellipse : sequence of integers
-    ellipse_part_per_ellipse : sequence of integers
-    ellipse_sigma_cutoff : sequence of floats
+    ellipse_1_n_ellipse : int
+    ellipse_1_part_per_ellipse : int
+    ellipse_1_sigma_cutoff : float
+    ellipse_2_n_ellipse : int
+    ellipse_2_part_per_ellipse : int
+    ellipse_2_sigma_cutoff : float
+    ellipse_3_n_ellipse : int
+    ellipse_3_part_per_ellipse : int
+    ellipse_3_sigma_cutoff : float
     emit_jitter : sequence of floats
         a and b bunch emittance rms jitter normalized to emittance
     full_6d_coupling_calc : bool
         Use V from 6x6 1-turn mat to match distribution? Else use 4x4 1-turn mat used.
-    grid_n_px : sequence of integers
-    grid_n_x : sequence of integers
-    grid_px_max : sequence of floats
-    grid_px_min : sequence of floats
-    grid_x_max : sequence of floats
-    grid_x_min : sequence of floats
+    grid_1_n_px : int
+    grid_1_n_x : int
+    grid_1_px_max : float
+    grid_1_px_min : float
+    grid_1_x_max : float
+    grid_1_x_min : float
+    grid_2_n_px : int
+    grid_2_n_x : int
+    grid_2_px_max : float
+    grid_2_px_min : float
+    grid_2_x_max : float
+    grid_2_x_min : float
+    grid_3_n_px : int
+    grid_3_n_x : int
+    grid_3_px_max : float
+    grid_3_px_min : float
+    grid_3_x_max : float
+    grid_3_x_min : float
     ix_turn : int
         Turn index used to adjust particles time if needed.
     kv_a : float
@@ -580,9 +614,33 @@ class BeamInit(TaoSettableModel):
     )
     dpz_dz: float = Field(default=0.0, description="Correlation of Pz with long position.")
     dt_bunch: float = Field(default=0.0, description="Time between bunches.")
-    ellipse_n_ellipse: IntSequence = Field(default_factory=list, max_length=3)
-    ellipse_part_per_ellipse: IntSequence = Field(default_factory=list, max_length=3)
-    ellipse_sigma_cutoff: FloatSequence = Field(default_factory=list, max_length=3)
+    ellipse_1_n_ellipse: int = Field(
+        default=0, attr="ellipse_1_n_ellipse", tao_name="ellipse(1)%n_ellipse"
+    )
+    ellipse_1_part_per_ellipse: int = Field(
+        default=0, attr="ellipse_1_part_per_ellipse", tao_name="ellipse(1)%part_per_ellipse"
+    )
+    ellipse_1_sigma_cutoff: float = Field(
+        default=0.0, attr="ellipse_1_sigma_cutoff", tao_name="ellipse(1)%sigma_cutoff"
+    )
+    ellipse_2_n_ellipse: int = Field(
+        default=0, attr="ellipse_2_n_ellipse", tao_name="ellipse(2)%n_ellipse"
+    )
+    ellipse_2_part_per_ellipse: int = Field(
+        default=0, attr="ellipse_2_part_per_ellipse", tao_name="ellipse(2)%part_per_ellipse"
+    )
+    ellipse_2_sigma_cutoff: float = Field(
+        default=0.0, attr="ellipse_2_sigma_cutoff", tao_name="ellipse(2)%sigma_cutoff"
+    )
+    ellipse_3_n_ellipse: int = Field(
+        default=0, attr="ellipse_3_n_ellipse", tao_name="ellipse(3)%n_ellipse"
+    )
+    ellipse_3_part_per_ellipse: int = Field(
+        default=0, attr="ellipse_3_part_per_ellipse", tao_name="ellipse(3)%part_per_ellipse"
+    )
+    ellipse_3_sigma_cutoff: float = Field(
+        default=0.0, attr="ellipse_3_sigma_cutoff", tao_name="ellipse(3)%sigma_cutoff"
+    )
     emit_jitter: FloatSequence = Field(
         default=[0.0, 0.0],
         max_length=2,
@@ -592,18 +650,32 @@ class BeamInit(TaoSettableModel):
         default=False,
         description="Use V from 6x6 1-turn mat to match distribution? Else use 4x4 1-turn mat used.",
     )
-    grid_n_px: IntSequence = Field(default_factory=list, max_length=3)
-    grid_n_x: IntSequence = Field(default_factory=list, max_length=3)
-    grid_px_max: FloatSequence = Field(default_factory=list, max_length=3)
-    grid_px_min: FloatSequence = Field(default_factory=list, max_length=3)
-    grid_x_max: FloatSequence = Field(default_factory=list, max_length=3)
-    grid_x_min: FloatSequence = Field(default_factory=list, max_length=3)
+    grid_1_n_px: int = Field(default=0, attr="grid_1_n_px", tao_name="grid(1)%n_px")
+    grid_1_n_x: int = Field(default=0, attr="grid_1_n_x", tao_name="grid(1)%n_x")
+    grid_1_px_max: float = Field(default=0.0, attr="grid_1_px_max", tao_name="grid(1)%px_max")
+    grid_1_px_min: float = Field(default=0.0, attr="grid_1_px_min", tao_name="grid(1)%px_min")
+    grid_1_x_max: float = Field(default=0.0, attr="grid_1_x_max", tao_name="grid(1)%x_max")
+    grid_1_x_min: float = Field(default=0.0, attr="grid_1_x_min", tao_name="grid(1)%x_min")
+    grid_2_n_px: int = Field(default=0, attr="grid_2_n_px", tao_name="grid(2)%n_px")
+    grid_2_n_x: int = Field(default=0, attr="grid_2_n_x", tao_name="grid(2)%n_x")
+    grid_2_px_max: float = Field(default=0.0, attr="grid_2_px_max", tao_name="grid(2)%px_max")
+    grid_2_px_min: float = Field(default=0.0, attr="grid_2_px_min", tao_name="grid(2)%px_min")
+    grid_2_x_max: float = Field(default=0.0, attr="grid_2_x_max", tao_name="grid(2)%x_max")
+    grid_2_x_min: float = Field(default=0.0, attr="grid_2_x_min", tao_name="grid(2)%x_min")
+    grid_3_n_px: int = Field(default=0, attr="grid_3_n_px", tao_name="grid(3)%n_px")
+    grid_3_n_x: int = Field(default=0, attr="grid_3_n_x", tao_name="grid(3)%n_x")
+    grid_3_px_max: float = Field(default=0.0, attr="grid_3_px_max", tao_name="grid(3)%px_max")
+    grid_3_px_min: float = Field(default=0.0, attr="grid_3_px_min", tao_name="grid(3)%px_min")
+    grid_3_x_max: float = Field(default=0.0, attr="grid_3_x_max", tao_name="grid(3)%x_max")
+    grid_3_x_min: float = Field(default=0.0, attr="grid_3_x_min", tao_name="grid(3)%x_min")
     ix_turn: int = Field(
         default=0, description="Turn index used to adjust particles time if needed."
     )
-    kv_a: float = Field(default=0.0, attr="kv_a", tao_name="kv_A")
-    kv_n_i2: int = Field(default=0, attr="kv_n_i2", tao_name="kv_n_I2")
-    kv_part_per_phi: IntSequence = Field(default_factory=list, max_length=2)
+    kv_a: float = Field(default=0.0, attr="kv_a", tao_name="kv%A")
+    kv_n_i2: int = Field(default=0, attr="kv_n_i2", tao_name="kv%n_I2")
+    kv_part_per_phi: IntSequence = Field(
+        default_factory=list, max_length=2, attr="kv_part_per_phi", tao_name="kv%part_per_phi"
+    )
     n_bunch: int = Field(default=0, description="Number of bunches.")
     n_particle: int = Field(default=0, description="Number of particles per bunch.")
     position_file: str = Field(default="", description="File with particle positions.")

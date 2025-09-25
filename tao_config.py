@@ -7,7 +7,7 @@ from typing import ClassVar, cast
 
 import pydantic
 from pytao import Tao, TaoStartup
-from typing_extensions import override, Self
+from typing_extensions import Self, override
 
 from generated.tao_pystructs import (
     Beam,
@@ -17,6 +17,8 @@ from generated.tao_pystructs import (
     TaoGlobal,
     TaoModel,
     TaoSettableModel,
+)
+from generated.tao_pystructs import (
     logger as tao_pystructs_logger,
 )
 
