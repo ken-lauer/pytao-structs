@@ -106,6 +106,7 @@ class TaoModel(
     str_strip_whitespace=True,  # Strip whitespace from strings
     str_min_length=0,  # We can't write empty strings currently
     validate_assignment=True,
+    validate_by_name=True,  # Alias or attribute name for validation is OK
     extra="allow",
 ):
     """

@@ -87,6 +87,7 @@ def _check_equality(obj1: Any, obj2: Any) -> bool:
 class TaoAttributesModel(
     pydantic.BaseModel,
     validate_assignment=True,
+    validate_by_name=True,  # Alias or attribute name for validation is OK
     extra="allow",
 ):
     """
