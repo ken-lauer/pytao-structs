@@ -482,9 +482,9 @@ class BeamInit(TaoSettableModel):
     kv_a : float
     kv_n_i2 : int
     kv_part_per_phi : sequence of integers
-    n_bunch : int or None
+    n_bunch : int
         Number of bunches.
-    n_particle : int or None
+    n_particle : int
         Number of particles per bunch.
     position_file : str
         File with particle positions.
@@ -603,8 +603,8 @@ class BeamInit(TaoSettableModel):
     kv_part_per_phi: IntSequence = Field(
         default_factory=list, max_length=2, alias="kv%part_per_phi"
     )
-    n_bunch: int | None = Field(default=None, description="Number of bunches.")
-    n_particle: int | None = Field(default=None, description="Number of particles per bunch.")
+    n_bunch: int = Field(default=0, description="Number of bunches.")
+    n_particle: int = Field(default=0, description="Number of particles per bunch.")
     position_file: str = Field(default="", description="File with particle positions.")
     random_engine: str = Field(
         default="pseudo", description="Or 'quasi'. Random number engine to use."

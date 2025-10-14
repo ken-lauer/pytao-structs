@@ -1019,7 +1019,7 @@ def generate_structures():
         class_name="BeamInit",
         reference_classes=(structs_by_name["beam_init_struct"],),
         skip_if_0=("a_emit", "b_emit", "a_norm_emit", "b_norm_emit"),
-        mark_optional=("grid_.*", "ellipse_.*", "n_bunch", "n_particle"),
+        mark_optional=("grid_.*", "ellipse_.*"),
         tao_command_default_args={
             "ix_branch": 0,
             "ix_uni": 1,
