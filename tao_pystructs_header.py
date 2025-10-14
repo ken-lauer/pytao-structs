@@ -24,6 +24,7 @@ from typing import (
 
 import numpy as np
 import pydantic
+from pydantic import Field  # noqa: F401
 from pydantic.fields import FieldInfo
 from pytao import Tao
 from rich.pretty import pretty_repr
@@ -162,7 +163,7 @@ class SetField(NamedTuple):
 
 
 def _fix_tao_attr_name(item: SetField) -> str:
-    tao_name = item.fld.serialization_alias or item.attr
+    tao_name = item.fld.alias or item.attr
     if item.idx is None:
         return tao_name
     return f"{tao_name}({item.idx + 1})"
@@ -194,6 +195,8 @@ class TaoSettableModel(TaoModel):
             value = getattr(self, attr)
 
             if attr in self._tao_skip_if_0_ and value == 0:
+                continue
+            if value is None:
                 continue
 
             if np.isscalar(value):

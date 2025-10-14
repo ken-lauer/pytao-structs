@@ -1,76 +1,8 @@
 {{ header }}
 
-@functools.wraps(pydantic.Field)
-def Field(
-    attr: str | None = None,
-    tao_name: str | None = None,
-    **kwargs,
-):
-    """
-    Creates a Pydantic Field based on a pytao parameter.
-
-    Parameters
-    ----------
-    attr : str or None, optional
-        The Python class attribute name.
-    tao_name : str or None, optional
-        The pytao key associated with the attribute, if it differs from `attr`.
-    **kwargs
-        Additional keyword arguments passed to the Pydantic Field constructor.
-
-    Returns
-    -------
-    pydantic.fields.FieldInfo
-    """
-    if tao_name is not None:
-        assert attr is not None
-        return pydantic.Field(
-            validation_alias=pydantic.AliasChoices(
-                attr,
-                tao_name,
-            ),
-            serialization_alias=tao_name,
-            **kwargs,
-        )
-    return pydantic.Field(**kwargs)
-
-
-@functools.wraps(pydantic.Field)
-def ROField(
-    attr: str | None = None,
-    tao_name: str | None = None,
-    **kwargs,
-):
-    """
-    Creates a read-only Pydantic Field based on a pytao parameter.
-
-    Parameters
-    ----------
-    attr : str or None, optional
-        The Python class attribute name.
-    tao_name : str or None, optional
-        The pytao key associated with the attribute, if it differs from `attr`.
-    **kwargs
-        Additional keyword arguments passed to the Pydantic Field constructor.
-
-    Returns
-    -------
-    pydantic.fields.FieldInfo
-    """
-    return Field(
-        attr=attr,
-        tao_name=tao_name,
-        frozen=True,
-        **kwargs,
-    )
-
 {% macro field_value(param) -%}
     {{ " =" -}} 
-    {%- if param.param is none or not param.param.can_vary -%}
-    ROField(
-    {%- else -%}
     Field(
-    {%- endif -%}
     {%- if param.default_factory -%}
         default_factory={{ param.default_factory }},
     {%- else -%}
@@ -95,8 +27,10 @@ def ROField(
         description={{ param.comment | maybe_raw_string }}"{{ param.comment | replace('"', "'") }}",
     {%- endif -%}
     {%- if param.name != param.python_name %}
-        attr="{{ param.python_name }}",
-        tao_name="{{ param.name }}"
+        alias="{{ param.name }}",
+    {%- endif -%}
+    {%- if param.param is none or not param.param.can_vary -%}
+      frozen=True
     {%- endif -%}
 {%- endmacro%}
 {%- macro get_docstring(py_struct) %}

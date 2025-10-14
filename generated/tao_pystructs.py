@@ -7,7 +7,6 @@ This file is auto-generated; do not hand-edit it.
 from __future__ import annotations
 
 import contextlib
-import functools
 import logging
 import re
 import textwrap
@@ -23,6 +22,7 @@ from typing import (
 
 import numpy as np
 import pydantic
+from pydantic import Field
 from pydantic.fields import FieldInfo
 from pytao import Tao
 from rich.pretty import pretty_repr
@@ -161,7 +161,7 @@ class SetField(NamedTuple):
 
 
 def _fix_tao_attr_name(item: SetField) -> str:
-    tao_name = item.fld.serialization_alias or item.attr
+    tao_name = item.fld.alias or item.attr
     if item.idx is None:
         return tao_name
     return f"{tao_name}({item.idx + 1})"
@@ -193,6 +193,8 @@ class TaoSettableModel(TaoModel):
             value = getattr(self, attr)
 
             if attr in self._tao_skip_if_0_ and value == 0:
+                continue
+            if value is None:
                 continue
 
             if np.isscalar(value):
@@ -376,71 +378,6 @@ class TaoSettableModel(TaoModel):
         pre_state.set(tao)
 
 
-@functools.wraps(pydantic.Field)
-def Field(
-    attr: str | None = None,
-    tao_name: str | None = None,
-    **kwargs,
-):
-    """
-    Creates a Pydantic Field based on a pytao parameter.
-
-    Parameters
-    ----------
-    attr : str or None, optional
-        The Python class attribute name.
-    tao_name : str or None, optional
-        The pytao key associated with the attribute, if it differs from `attr`.
-    **kwargs
-        Additional keyword arguments passed to the Pydantic Field constructor.
-
-    Returns
-    -------
-    pydantic.fields.FieldInfo
-    """
-    if tao_name is not None:
-        assert attr is not None
-        return pydantic.Field(
-            validation_alias=pydantic.AliasChoices(
-                attr,
-                tao_name,
-            ),
-            serialization_alias=tao_name,
-            **kwargs,
-        )
-    return pydantic.Field(**kwargs)
-
-
-@functools.wraps(pydantic.Field)
-def ROField(
-    attr: str | None = None,
-    tao_name: str | None = None,
-    **kwargs,
-):
-    """
-    Creates a read-only Pydantic Field based on a pytao parameter.
-
-    Parameters
-    ----------
-    attr : str or None, optional
-        The Python class attribute name.
-    tao_name : str or None, optional
-        The pytao key associated with the attribute, if it differs from `attr`.
-    **kwargs
-        Additional keyword arguments passed to the Pydantic Field constructor.
-
-    Returns
-    -------
-    pydantic.fields.FieldInfo
-    """
-    return Field(
-        attr=attr,
-        tao_name=tao_name,
-        frozen=True,
-        **kwargs,
-    )
-
-
 class Beam(TaoSettableModel):
     """
     Structure which corresponds to Tao `pipe beam`, for example.
@@ -470,12 +407,12 @@ class Beam(TaoSettableModel):
     comb_ds_save: float = Field(
         default=-1.0, description="Master parameter for %bunch_params_comb(:)%ds_save"
     )
-    ds_save: float = ROField(default=-1.0, description="Min distance between points.")
+    ds_save: float = Field(default=-1.0, description="Min distance between points.", frozen=True)
     dump_at: str = Field(default="")
     dump_file: str = Field(default="")
     saved_at: str = Field(default="")
-    track_beam_in_universe: bool = ROField(
-        default=False, description="Beam tracking enabled in this universe?"
+    track_beam_in_universe: bool = Field(
+        default=False, description="Beam tracking enabled in this universe?", frozen=True
     )
     track_end: str = Field(default="")
     track_start: str = Field(default="", description="Tracking start element.")
@@ -508,45 +445,45 @@ class BeamInit(TaoSettableModel):
         Correlation of Pz with long position.
     dt_bunch : float
         Time between bunches.
-    ellipse_1_n_ellipse : int
-    ellipse_1_part_per_ellipse : int
-    ellipse_1_sigma_cutoff : float
-    ellipse_2_n_ellipse : int
-    ellipse_2_part_per_ellipse : int
-    ellipse_2_sigma_cutoff : float
-    ellipse_3_n_ellipse : int
-    ellipse_3_part_per_ellipse : int
-    ellipse_3_sigma_cutoff : float
+    ellipse_1_n_ellipse : int or None
+    ellipse_1_part_per_ellipse : int or None
+    ellipse_1_sigma_cutoff : float or None
+    ellipse_2_n_ellipse : int or None
+    ellipse_2_part_per_ellipse : int or None
+    ellipse_2_sigma_cutoff : float or None
+    ellipse_3_n_ellipse : int or None
+    ellipse_3_part_per_ellipse : int or None
+    ellipse_3_sigma_cutoff : float or None
     emit_jitter : sequence of floats
         a and b bunch emittance rms jitter normalized to emittance
     full_6d_coupling_calc : bool
         Use V from 6x6 1-turn mat to match distribution? Else use 4x4 1-turn mat used.
-    grid_1_n_px : int
-    grid_1_n_x : int
-    grid_1_px_max : float
-    grid_1_px_min : float
-    grid_1_x_max : float
-    grid_1_x_min : float
-    grid_2_n_px : int
-    grid_2_n_x : int
-    grid_2_px_max : float
-    grid_2_px_min : float
-    grid_2_x_max : float
-    grid_2_x_min : float
-    grid_3_n_px : int
-    grid_3_n_x : int
-    grid_3_px_max : float
-    grid_3_px_min : float
-    grid_3_x_max : float
-    grid_3_x_min : float
+    grid_1_n_px : int or None
+    grid_1_n_x : int or None
+    grid_1_px_max : float or None
+    grid_1_px_min : float or None
+    grid_1_x_max : float or None
+    grid_1_x_min : float or None
+    grid_2_n_px : int or None
+    grid_2_n_x : int or None
+    grid_2_px_max : float or None
+    grid_2_px_min : float or None
+    grid_2_x_max : float or None
+    grid_2_x_min : float or None
+    grid_3_n_px : int or None
+    grid_3_n_x : int or None
+    grid_3_px_max : float or None
+    grid_3_px_min : float or None
+    grid_3_x_max : float or None
+    grid_3_x_min : float or None
     ix_turn : int
         Turn index used to adjust particles time if needed.
     kv_a : float
     kv_n_i2 : int
     kv_part_per_phi : sequence of integers
-    n_bunch : int
+    n_bunch : int or None
         Number of bunches.
-    n_particle : int
+    n_particle : int or None
         Number of particles per bunch.
     position_file : str
         File with particle positions.
@@ -604,43 +541,32 @@ class BeamInit(TaoSettableModel):
     center_jitter: FloatSequence = Field(
         default=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], max_length=6, description="Bunch center rms jitter"
     )
-    distribution_type: Sequence[str] = ROField(
+    distribution_type: Sequence[str] = Field(
         default=["RAN_GAUSS", "RAN_GAUSS", "RAN_GAUSS"],
         max_length=3,
         description=(
             "distribution type (in x-px, y-py, and z-pz planes) 'ELLIPSE', 'KV', "
             "'GRID', 'FILE', 'RAN_GAUSS' or '' = 'RAN_GAUSS'"
         ),
+        frozen=True,
     )
     dpz_dz: float = Field(default=0.0, description="Correlation of Pz with long position.")
     dt_bunch: float = Field(default=0.0, description="Time between bunches.")
-    ellipse_1_n_ellipse: int = Field(
-        default=0, attr="ellipse_1_n_ellipse", tao_name="ellipse(1)%n_ellipse"
+    ellipse_1_n_ellipse: int | None = Field(default=None, alias="ellipse(1)%n_ellipse")
+    ellipse_1_part_per_ellipse: int | None = Field(
+        default=None, alias="ellipse(1)%part_per_ellipse"
     )
-    ellipse_1_part_per_ellipse: int = Field(
-        default=0, attr="ellipse_1_part_per_ellipse", tao_name="ellipse(1)%part_per_ellipse"
+    ellipse_1_sigma_cutoff: float | None = Field(default=None, alias="ellipse(1)%sigma_cutoff")
+    ellipse_2_n_ellipse: int | None = Field(default=None, alias="ellipse(2)%n_ellipse")
+    ellipse_2_part_per_ellipse: int | None = Field(
+        default=None, alias="ellipse(2)%part_per_ellipse"
     )
-    ellipse_1_sigma_cutoff: float = Field(
-        default=0.0, attr="ellipse_1_sigma_cutoff", tao_name="ellipse(1)%sigma_cutoff"
+    ellipse_2_sigma_cutoff: float | None = Field(default=None, alias="ellipse(2)%sigma_cutoff")
+    ellipse_3_n_ellipse: int | None = Field(default=None, alias="ellipse(3)%n_ellipse")
+    ellipse_3_part_per_ellipse: int | None = Field(
+        default=None, alias="ellipse(3)%part_per_ellipse"
     )
-    ellipse_2_n_ellipse: int = Field(
-        default=0, attr="ellipse_2_n_ellipse", tao_name="ellipse(2)%n_ellipse"
-    )
-    ellipse_2_part_per_ellipse: int = Field(
-        default=0, attr="ellipse_2_part_per_ellipse", tao_name="ellipse(2)%part_per_ellipse"
-    )
-    ellipse_2_sigma_cutoff: float = Field(
-        default=0.0, attr="ellipse_2_sigma_cutoff", tao_name="ellipse(2)%sigma_cutoff"
-    )
-    ellipse_3_n_ellipse: int = Field(
-        default=0, attr="ellipse_3_n_ellipse", tao_name="ellipse(3)%n_ellipse"
-    )
-    ellipse_3_part_per_ellipse: int = Field(
-        default=0, attr="ellipse_3_part_per_ellipse", tao_name="ellipse(3)%part_per_ellipse"
-    )
-    ellipse_3_sigma_cutoff: float = Field(
-        default=0.0, attr="ellipse_3_sigma_cutoff", tao_name="ellipse(3)%sigma_cutoff"
-    )
+    ellipse_3_sigma_cutoff: float | None = Field(default=None, alias="ellipse(3)%sigma_cutoff")
     emit_jitter: FloatSequence = Field(
         default=[0.0, 0.0],
         max_length=2,
@@ -650,34 +576,34 @@ class BeamInit(TaoSettableModel):
         default=False,
         description="Use V from 6x6 1-turn mat to match distribution? Else use 4x4 1-turn mat used.",
     )
-    grid_1_n_px: int = Field(default=0, attr="grid_1_n_px", tao_name="grid(1)%n_px")
-    grid_1_n_x: int = Field(default=0, attr="grid_1_n_x", tao_name="grid(1)%n_x")
-    grid_1_px_max: float = Field(default=0.0, attr="grid_1_px_max", tao_name="grid(1)%px_max")
-    grid_1_px_min: float = Field(default=0.0, attr="grid_1_px_min", tao_name="grid(1)%px_min")
-    grid_1_x_max: float = Field(default=0.0, attr="grid_1_x_max", tao_name="grid(1)%x_max")
-    grid_1_x_min: float = Field(default=0.0, attr="grid_1_x_min", tao_name="grid(1)%x_min")
-    grid_2_n_px: int = Field(default=0, attr="grid_2_n_px", tao_name="grid(2)%n_px")
-    grid_2_n_x: int = Field(default=0, attr="grid_2_n_x", tao_name="grid(2)%n_x")
-    grid_2_px_max: float = Field(default=0.0, attr="grid_2_px_max", tao_name="grid(2)%px_max")
-    grid_2_px_min: float = Field(default=0.0, attr="grid_2_px_min", tao_name="grid(2)%px_min")
-    grid_2_x_max: float = Field(default=0.0, attr="grid_2_x_max", tao_name="grid(2)%x_max")
-    grid_2_x_min: float = Field(default=0.0, attr="grid_2_x_min", tao_name="grid(2)%x_min")
-    grid_3_n_px: int = Field(default=0, attr="grid_3_n_px", tao_name="grid(3)%n_px")
-    grid_3_n_x: int = Field(default=0, attr="grid_3_n_x", tao_name="grid(3)%n_x")
-    grid_3_px_max: float = Field(default=0.0, attr="grid_3_px_max", tao_name="grid(3)%px_max")
-    grid_3_px_min: float = Field(default=0.0, attr="grid_3_px_min", tao_name="grid(3)%px_min")
-    grid_3_x_max: float = Field(default=0.0, attr="grid_3_x_max", tao_name="grid(3)%x_max")
-    grid_3_x_min: float = Field(default=0.0, attr="grid_3_x_min", tao_name="grid(3)%x_min")
+    grid_1_n_px: int | None = Field(default=None, alias="grid(1)%n_px")
+    grid_1_n_x: int | None = Field(default=None, alias="grid(1)%n_x")
+    grid_1_px_max: float | None = Field(default=None, alias="grid(1)%px_max")
+    grid_1_px_min: float | None = Field(default=None, alias="grid(1)%px_min")
+    grid_1_x_max: float | None = Field(default=None, alias="grid(1)%x_max")
+    grid_1_x_min: float | None = Field(default=None, alias="grid(1)%x_min")
+    grid_2_n_px: int | None = Field(default=None, alias="grid(2)%n_px")
+    grid_2_n_x: int | None = Field(default=None, alias="grid(2)%n_x")
+    grid_2_px_max: float | None = Field(default=None, alias="grid(2)%px_max")
+    grid_2_px_min: float | None = Field(default=None, alias="grid(2)%px_min")
+    grid_2_x_max: float | None = Field(default=None, alias="grid(2)%x_max")
+    grid_2_x_min: float | None = Field(default=None, alias="grid(2)%x_min")
+    grid_3_n_px: int | None = Field(default=None, alias="grid(3)%n_px")
+    grid_3_n_x: int | None = Field(default=None, alias="grid(3)%n_x")
+    grid_3_px_max: float | None = Field(default=None, alias="grid(3)%px_max")
+    grid_3_px_min: float | None = Field(default=None, alias="grid(3)%px_min")
+    grid_3_x_max: float | None = Field(default=None, alias="grid(3)%x_max")
+    grid_3_x_min: float | None = Field(default=None, alias="grid(3)%x_min")
     ix_turn: int = Field(
         default=0, description="Turn index used to adjust particles time if needed."
     )
-    kv_a: float = Field(default=0.0, attr="kv_a", tao_name="kv%A")
-    kv_n_i2: int = Field(default=0, attr="kv_n_i2", tao_name="kv%n_I2")
+    kv_a: float = Field(default=0.0, alias="kv%A")
+    kv_n_i2: int = Field(default=0, alias="kv%n_I2")
     kv_part_per_phi: IntSequence = Field(
-        default_factory=list, max_length=2, attr="kv_part_per_phi", tao_name="kv%part_per_phi"
+        default_factory=list, max_length=2, alias="kv%part_per_phi"
     )
-    n_bunch: int = Field(default=0, description="Number of bunches.")
-    n_particle: int = Field(default=0, description="Number of particles per bunch.")
+    n_bunch: int | None = Field(default=None, description="Number of bunches.")
+    n_particle: int | None = Field(default=None, description="Number of particles per bunch.")
     position_file: str = Field(default="", description="File with particle positions.")
     random_engine: str = Field(
         default="pseudo", description="Or 'quasi'. Random number engine to use."
@@ -1048,138 +974,144 @@ class ElementBunchParams(TaoModel):
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
     beam_saved: bool = Field(default=False)
-    centroid_beta: float = ROField(default=0.0)
-    centroid_p0c: float = ROField(default=0.0)
-    centroid_t: float = ROField(default=0.0)
-    centroid_vec_1: float = ROField(default=0.0)
-    centroid_vec_2: float = ROField(default=0.0)
-    centroid_vec_3: float = ROField(default=0.0)
-    centroid_vec_4: float = ROField(default=0.0)
-    centroid_vec_5: float = ROField(default=0.0)
-    centroid_vec_6: float = ROField(default=0.0)
-    charge_live: float = ROField(default=0.0, description="Charge of all non-lost particle")
-    direction: int = ROField(default=0)
-    ix_ele: int = ROField(default=-1, description="Lattice element where params evaluated at.")
-    location: str = ROField(
-        default="", description="Location in element: upstream_end$, inside$, or downstream_end$"
+    centroid_beta: float = Field(default=0.0, frozen=True)
+    centroid_p0c: float = Field(default=0.0, frozen=True)
+    centroid_t: float = Field(default=0.0, frozen=True)
+    centroid_vec_1: float = Field(default=0.0, frozen=True)
+    centroid_vec_2: float = Field(default=0.0, frozen=True)
+    centroid_vec_3: float = Field(default=0.0, frozen=True)
+    centroid_vec_4: float = Field(default=0.0, frozen=True)
+    centroid_vec_5: float = Field(default=0.0, frozen=True)
+    centroid_vec_6: float = Field(default=0.0, frozen=True)
+    charge_live: float = Field(
+        default=0.0, description="Charge of all non-lost particle", frozen=True
     )
-    n_particle_live: int = ROField(default=0, description="Number of non-lost particles")
-    n_particle_lost_in_ele: int = ROField(
-        default=0, description="Number lost in element (not calculated by Bmad)"
+    direction: int = Field(default=0, frozen=True)
+    ix_ele: int = Field(
+        default=-1, description="Lattice element where params evaluated at.", frozen=True
     )
-    n_particle_tot: int = ROField(default=0, description="Total number of particles")
-    rel_max_1: float = ROField(default=0.0)
-    rel_max_2: float = ROField(default=0.0)
-    rel_max_3: float = ROField(default=0.0)
-    rel_max_4: float = ROField(default=0.0)
-    rel_max_5: float = ROField(default=0.0)
-    rel_max_6: float = ROField(default=0.0)
-    rel_min_1: float = ROField(default=0.0)
-    rel_min_2: float = ROField(default=0.0)
-    rel_min_3: float = ROField(default=0.0)
-    rel_min_4: float = ROField(default=0.0)
-    rel_min_5: float = ROField(default=0.0)
-    rel_min_6: float = ROField(default=0.0)
-    s: float = ROField(default=-1.0, description="Longitudinal position.")
-    sigma_11: float = ROField(default=0.0)
-    sigma_12: float = ROField(default=0.0)
-    sigma_13: float = ROField(default=0.0)
-    sigma_14: float = ROField(default=0.0)
-    sigma_15: float = ROField(default=0.0)
-    sigma_16: float = ROField(default=0.0)
-    sigma_21: float = ROField(default=0.0)
-    sigma_22: float = ROField(default=0.0)
-    sigma_23: float = ROField(default=0.0)
-    sigma_24: float = ROField(default=0.0)
-    sigma_25: float = ROField(default=0.0)
-    sigma_26: float = ROField(default=0.0)
-    sigma_31: float = ROField(default=0.0)
-    sigma_32: float = ROField(default=0.0)
-    sigma_33: float = ROField(default=0.0)
-    sigma_34: float = ROField(default=0.0)
-    sigma_35: float = ROField(default=0.0)
-    sigma_36: float = ROField(default=0.0)
-    sigma_41: float = ROField(default=0.0)
-    sigma_42: float = ROField(default=0.0)
-    sigma_43: float = ROField(default=0.0)
-    sigma_44: float = ROField(default=0.0)
-    sigma_45: float = ROField(default=0.0)
-    sigma_46: float = ROField(default=0.0)
-    sigma_51: float = ROField(default=0.0)
-    sigma_52: float = ROField(default=0.0)
-    sigma_53: float = ROField(default=0.0)
-    sigma_54: float = ROField(default=0.0)
-    sigma_55: float = ROField(default=0.0)
-    sigma_56: float = ROField(default=0.0)
-    sigma_61: float = ROField(default=0.0)
-    sigma_62: float = ROField(default=0.0)
-    sigma_63: float = ROField(default=0.0)
-    sigma_64: float = ROField(default=0.0)
-    sigma_65: float = ROField(default=0.0)
-    sigma_66: float = ROField(default=0.0)
-    sigma_t: float = ROField(default=0.0, description="RMS of time spread.")
-    species: str = ROField(default="")
-    t: float = ROField(default=-1.0, description="Time.")
-    twiss_alpha_a: float = ROField(default=0.0)
-    twiss_alpha_b: float = ROField(default=0.0)
-    twiss_alpha_c: float = ROField(default=0.0)
-    twiss_alpha_x: float = ROField(default=0.0)
-    twiss_alpha_y: float = ROField(default=0.0)
-    twiss_alpha_z: float = ROField(default=0.0)
-    twiss_beta_a: float = ROField(default=0.0)
-    twiss_beta_b: float = ROField(default=0.0)
-    twiss_beta_c: float = ROField(default=0.0)
-    twiss_beta_x: float = ROField(default=0.0)
-    twiss_beta_y: float = ROField(default=0.0)
-    twiss_beta_z: float = ROField(default=0.0)
-    twiss_emit_a: float = ROField(default=0.0)
-    twiss_emit_b: float = ROField(default=0.0)
-    twiss_emit_c: float = ROField(default=0.0)
-    twiss_emit_x: float = ROField(default=0.0)
-    twiss_emit_y: float = ROField(default=0.0)
-    twiss_emit_z: float = ROField(default=0.0)
-    twiss_eta_a: float = ROField(default=0.0)
-    twiss_eta_b: float = ROField(default=0.0)
-    twiss_eta_c: float = ROField(default=0.0)
-    twiss_eta_x: float = ROField(default=0.0)
-    twiss_eta_y: float = ROField(default=0.0)
-    twiss_eta_z: float = ROField(default=0.0)
-    twiss_etap_a: float = ROField(default=0.0)
-    twiss_etap_b: float = ROField(default=0.0)
-    twiss_etap_c: float = ROField(default=0.0)
-    twiss_etap_x: float = ROField(default=0.0)
-    twiss_etap_y: float = ROField(default=0.0)
-    twiss_etap_z: float = ROField(default=0.0)
-    twiss_gamma_a: float = ROField(default=0.0)
-    twiss_gamma_b: float = ROField(default=0.0)
-    twiss_gamma_c: float = ROField(default=0.0)
-    twiss_gamma_x: float = ROField(default=0.0)
-    twiss_gamma_y: float = ROField(default=0.0)
-    twiss_gamma_z: float = ROField(default=0.0)
-    twiss_norm_emit_a: float = ROField(default=0.0)
-    twiss_norm_emit_b: float = ROField(default=0.0)
-    twiss_norm_emit_c: float = ROField(default=0.0)
-    twiss_norm_emit_x: float = ROField(default=0.0)
-    twiss_norm_emit_y: float = ROField(default=0.0)
-    twiss_norm_emit_z: float = ROField(default=0.0)
-    twiss_phi_a: float = ROField(default=0.0)
-    twiss_phi_b: float = ROField(default=0.0)
-    twiss_phi_c: float = ROField(default=0.0)
-    twiss_phi_x: float = ROField(default=0.0)
-    twiss_phi_y: float = ROField(default=0.0)
-    twiss_phi_z: float = ROField(default=0.0)
-    twiss_sigma_a: float = ROField(default=0.0)
-    twiss_sigma_b: float = ROField(default=0.0)
-    twiss_sigma_c: float = ROField(default=0.0)
-    twiss_sigma_p_a: float = ROField(default=0.0)
-    twiss_sigma_p_b: float = ROField(default=0.0)
-    twiss_sigma_p_c: float = ROField(default=0.0)
-    twiss_sigma_p_x: float = ROField(default=0.0)
-    twiss_sigma_p_y: float = ROField(default=0.0)
-    twiss_sigma_p_z: float = ROField(default=0.0)
-    twiss_sigma_x: float = ROField(default=0.0)
-    twiss_sigma_y: float = ROField(default=0.0)
-    twiss_sigma_z: float = ROField(default=0.0)
+    location: str = Field(
+        default="",
+        description="Location in element: upstream_end$, inside$, or downstream_end$",
+        frozen=True,
+    )
+    n_particle_live: int = Field(default=0, description="Number of non-lost particles", frozen=True)
+    n_particle_lost_in_ele: int = Field(
+        default=0, description="Number lost in element (not calculated by Bmad)", frozen=True
+    )
+    n_particle_tot: int = Field(default=0, description="Total number of particles", frozen=True)
+    rel_max_1: float = Field(default=0.0, frozen=True)
+    rel_max_2: float = Field(default=0.0, frozen=True)
+    rel_max_3: float = Field(default=0.0, frozen=True)
+    rel_max_4: float = Field(default=0.0, frozen=True)
+    rel_max_5: float = Field(default=0.0, frozen=True)
+    rel_max_6: float = Field(default=0.0, frozen=True)
+    rel_min_1: float = Field(default=0.0, frozen=True)
+    rel_min_2: float = Field(default=0.0, frozen=True)
+    rel_min_3: float = Field(default=0.0, frozen=True)
+    rel_min_4: float = Field(default=0.0, frozen=True)
+    rel_min_5: float = Field(default=0.0, frozen=True)
+    rel_min_6: float = Field(default=0.0, frozen=True)
+    s: float = Field(default=-1.0, description="Longitudinal position.", frozen=True)
+    sigma_11: float = Field(default=0.0, frozen=True)
+    sigma_12: float = Field(default=0.0, frozen=True)
+    sigma_13: float = Field(default=0.0, frozen=True)
+    sigma_14: float = Field(default=0.0, frozen=True)
+    sigma_15: float = Field(default=0.0, frozen=True)
+    sigma_16: float = Field(default=0.0, frozen=True)
+    sigma_21: float = Field(default=0.0, frozen=True)
+    sigma_22: float = Field(default=0.0, frozen=True)
+    sigma_23: float = Field(default=0.0, frozen=True)
+    sigma_24: float = Field(default=0.0, frozen=True)
+    sigma_25: float = Field(default=0.0, frozen=True)
+    sigma_26: float = Field(default=0.0, frozen=True)
+    sigma_31: float = Field(default=0.0, frozen=True)
+    sigma_32: float = Field(default=0.0, frozen=True)
+    sigma_33: float = Field(default=0.0, frozen=True)
+    sigma_34: float = Field(default=0.0, frozen=True)
+    sigma_35: float = Field(default=0.0, frozen=True)
+    sigma_36: float = Field(default=0.0, frozen=True)
+    sigma_41: float = Field(default=0.0, frozen=True)
+    sigma_42: float = Field(default=0.0, frozen=True)
+    sigma_43: float = Field(default=0.0, frozen=True)
+    sigma_44: float = Field(default=0.0, frozen=True)
+    sigma_45: float = Field(default=0.0, frozen=True)
+    sigma_46: float = Field(default=0.0, frozen=True)
+    sigma_51: float = Field(default=0.0, frozen=True)
+    sigma_52: float = Field(default=0.0, frozen=True)
+    sigma_53: float = Field(default=0.0, frozen=True)
+    sigma_54: float = Field(default=0.0, frozen=True)
+    sigma_55: float = Field(default=0.0, frozen=True)
+    sigma_56: float = Field(default=0.0, frozen=True)
+    sigma_61: float = Field(default=0.0, frozen=True)
+    sigma_62: float = Field(default=0.0, frozen=True)
+    sigma_63: float = Field(default=0.0, frozen=True)
+    sigma_64: float = Field(default=0.0, frozen=True)
+    sigma_65: float = Field(default=0.0, frozen=True)
+    sigma_66: float = Field(default=0.0, frozen=True)
+    sigma_t: float = Field(default=0.0, description="RMS of time spread.", frozen=True)
+    species: str = Field(default="", frozen=True)
+    t: float = Field(default=-1.0, description="Time.", frozen=True)
+    twiss_alpha_a: float = Field(default=0.0, frozen=True)
+    twiss_alpha_b: float = Field(default=0.0, frozen=True)
+    twiss_alpha_c: float = Field(default=0.0, frozen=True)
+    twiss_alpha_x: float = Field(default=0.0, frozen=True)
+    twiss_alpha_y: float = Field(default=0.0, frozen=True)
+    twiss_alpha_z: float = Field(default=0.0, frozen=True)
+    twiss_beta_a: float = Field(default=0.0, frozen=True)
+    twiss_beta_b: float = Field(default=0.0, frozen=True)
+    twiss_beta_c: float = Field(default=0.0, frozen=True)
+    twiss_beta_x: float = Field(default=0.0, frozen=True)
+    twiss_beta_y: float = Field(default=0.0, frozen=True)
+    twiss_beta_z: float = Field(default=0.0, frozen=True)
+    twiss_emit_a: float = Field(default=0.0, frozen=True)
+    twiss_emit_b: float = Field(default=0.0, frozen=True)
+    twiss_emit_c: float = Field(default=0.0, frozen=True)
+    twiss_emit_x: float = Field(default=0.0, frozen=True)
+    twiss_emit_y: float = Field(default=0.0, frozen=True)
+    twiss_emit_z: float = Field(default=0.0, frozen=True)
+    twiss_eta_a: float = Field(default=0.0, frozen=True)
+    twiss_eta_b: float = Field(default=0.0, frozen=True)
+    twiss_eta_c: float = Field(default=0.0, frozen=True)
+    twiss_eta_x: float = Field(default=0.0, frozen=True)
+    twiss_eta_y: float = Field(default=0.0, frozen=True)
+    twiss_eta_z: float = Field(default=0.0, frozen=True)
+    twiss_etap_a: float = Field(default=0.0, frozen=True)
+    twiss_etap_b: float = Field(default=0.0, frozen=True)
+    twiss_etap_c: float = Field(default=0.0, frozen=True)
+    twiss_etap_x: float = Field(default=0.0, frozen=True)
+    twiss_etap_y: float = Field(default=0.0, frozen=True)
+    twiss_etap_z: float = Field(default=0.0, frozen=True)
+    twiss_gamma_a: float = Field(default=0.0, frozen=True)
+    twiss_gamma_b: float = Field(default=0.0, frozen=True)
+    twiss_gamma_c: float = Field(default=0.0, frozen=True)
+    twiss_gamma_x: float = Field(default=0.0, frozen=True)
+    twiss_gamma_y: float = Field(default=0.0, frozen=True)
+    twiss_gamma_z: float = Field(default=0.0, frozen=True)
+    twiss_norm_emit_a: float = Field(default=0.0, frozen=True)
+    twiss_norm_emit_b: float = Field(default=0.0, frozen=True)
+    twiss_norm_emit_c: float = Field(default=0.0, frozen=True)
+    twiss_norm_emit_x: float = Field(default=0.0, frozen=True)
+    twiss_norm_emit_y: float = Field(default=0.0, frozen=True)
+    twiss_norm_emit_z: float = Field(default=0.0, frozen=True)
+    twiss_phi_a: float = Field(default=0.0, frozen=True)
+    twiss_phi_b: float = Field(default=0.0, frozen=True)
+    twiss_phi_c: float = Field(default=0.0, frozen=True)
+    twiss_phi_x: float = Field(default=0.0, frozen=True)
+    twiss_phi_y: float = Field(default=0.0, frozen=True)
+    twiss_phi_z: float = Field(default=0.0, frozen=True)
+    twiss_sigma_a: float = Field(default=0.0, frozen=True)
+    twiss_sigma_b: float = Field(default=0.0, frozen=True)
+    twiss_sigma_c: float = Field(default=0.0, frozen=True)
+    twiss_sigma_p_a: float = Field(default=0.0, frozen=True)
+    twiss_sigma_p_b: float = Field(default=0.0, frozen=True)
+    twiss_sigma_p_c: float = Field(default=0.0, frozen=True)
+    twiss_sigma_p_x: float = Field(default=0.0, frozen=True)
+    twiss_sigma_p_y: float = Field(default=0.0, frozen=True)
+    twiss_sigma_p_z: float = Field(default=0.0, frozen=True)
+    twiss_sigma_x: float = Field(default=0.0, frozen=True)
+    twiss_sigma_y: float = Field(default=0.0, frozen=True)
+    twiss_sigma_z: float = Field(default=0.0, frozen=True)
 
 
 class ElementChamberWall(TaoModel):
@@ -1197,10 +1129,10 @@ class ElementChamberWall(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_chamber_wall"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    longitudinal_position: float = ROField(default=0.0)
-    section: int = ROField(default=0)
-    z1: float = ROField(default=0.0)
-    z2_neg: float = ROField(default=0.0, attr="z2_neg", tao_name="-z2")
+    longitudinal_position: float = Field(default=0.0, frozen=True)
+    section: int = Field(default=0, frozen=True)
+    z1: float = Field(default=0.0, frozen=True)
+    z2_neg: float = Field(default=0.0, alias="-z2", frozen=True)
 
 
 class ElementGridField(TaoModel):
@@ -1243,9 +1175,7 @@ class ElementGridField(TaoModel):
     field_scale: float = Field(default=1.0, description="Factor to scale the fields by")
     field_type: str = Field(default="", description="or magnetic$ or electric$")
     file: str = Field(default="")
-    grid_field_geometry: str = ROField(
-        default="", attr="grid_field_geometry", tao_name="grid_field^geometry"
-    )
+    grid_field_geometry: str = Field(default="", alias="grid_field^geometry", frozen=True)
     harmonic: int = Field(default=0, description="Harmonic of fundamental for AC fields.")
     interpolation_order: int = Field(default=1, description="Possibilities are 1 or 3.")
     master_parameter: str = Field(
@@ -1275,10 +1205,10 @@ class ElementGridFieldPoints(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_grid_field"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    data: FloatSequence = ROField(default_factory=list)
-    i: int = ROField(default=0)
-    j: int = ROField(default=0)
-    k: int = ROField(default=0)
+    data: FloatSequence = Field(default_factory=list, frozen=True)
+    i: int = Field(default=0, frozen=True)
+    j: int = Field(default=0, frozen=True)
+    k: int = Field(default=0, frozen=True)
 
 
 class ElementHead(TaoModel):
@@ -1337,57 +1267,52 @@ class ElementHead(TaoModel):
 
     alias: str = Field(default="", description="Another name.")
     descrip: str = Field(default="", description="Description string.")
-    has_ab_multipoles: bool = ROField(
-        default=False, attr="has_ab_multipoles", tao_name="has#ab_multipoles"
-    )
-    has_ac_kick: bool = ROField(default=False, attr="has_ac_kick", tao_name="has#ac_kick")
-    has_control: bool = ROField(default=False, attr="has_control", tao_name="has#control")
-    has_floor: bool = ROField(default=False, attr="has_floor", tao_name="has#floor")
-    has_kt_multipoles: bool = ROField(
-        default=False, attr="has_kt_multipoles", tao_name="has#kt_multipoles"
-    )
-    has_lord_slave: bool = ROField(default=False, attr="has_lord_slave", tao_name="has#lord_slave")
-    has_mat6: bool = ROField(default=False, attr="has_mat6", tao_name="has#mat6")
-    has_methods: bool = ROField(default=False, attr="has_methods", tao_name="has#methods")
-    has_multipoles_elec: bool = ROField(
-        default=False, attr="has_multipoles_elec", tao_name="has#multipoles_elec"
-    )
-    has_photon: bool = ROField(default=False, attr="has_photon", tao_name="has#photon")
-    has_spin_taylor: bool = ROField(
-        default=False, attr="has_spin_taylor", tao_name="has#spin_taylor"
-    )
-    has_taylor: bool = ROField(default=False, attr="has_taylor", tao_name="has#taylor")
-    has_twiss: bool = ROField(default=False, attr="has_twiss", tao_name="has#twiss")
-    has_wake: bool = ROField(default=False, attr="has_wake", tao_name="has#wake")
-    has_wall3d: int = ROField(default=0, attr="has_wall3d", tao_name="has#wall3d")
+    has_ab_multipoles: bool = Field(default=False, alias="has#ab_multipoles", frozen=True)
+    has_ac_kick: bool = Field(default=False, alias="has#ac_kick", frozen=True)
+    has_control: bool = Field(default=False, alias="has#control", frozen=True)
+    has_floor: bool = Field(default=False, alias="has#floor", frozen=True)
+    has_kt_multipoles: bool = Field(default=False, alias="has#kt_multipoles", frozen=True)
+    has_lord_slave: bool = Field(default=False, alias="has#lord_slave", frozen=True)
+    has_mat6: bool = Field(default=False, alias="has#mat6", frozen=True)
+    has_methods: bool = Field(default=False, alias="has#methods", frozen=True)
+    has_multipoles_elec: bool = Field(default=False, alias="has#multipoles_elec", frozen=True)
+    has_photon: bool = Field(default=False, alias="has#photon", frozen=True)
+    has_spin_taylor: bool = Field(default=False, alias="has#spin_taylor", frozen=True)
+    has_taylor: bool = Field(default=False, alias="has#taylor", frozen=True)
+    has_twiss: bool = Field(default=False, alias="has#twiss", frozen=True)
+    has_wake: bool = Field(default=False, alias="has#wake", frozen=True)
+    has_wall3d: int = Field(default=0, alias="has#wall3d", frozen=True)
     is_on: bool = Field(default=True, description="For turning element on/off.")
-    ix_branch: int = ROField(
+    ix_branch: int = Field(
         default=0,
         description="Index in lat%branch(:) array. Note: lat%ele => lat%branch(0).",
-        attr="ix_branch",
-        tao_name="1^ix_branch",
+        alias="1^ix_branch",
+        frozen=True,
     )
-    ix_ele: int = ROField(
+    ix_ele: int = Field(
         default=-1,
         description=(
             "Index in branch ele(0:) array. Set to ix_slice_slave$ = -2 for slice_slave$ elements."
         ),
+        frozen=True,
     )
-    key: str = ROField(default=0, description="Element class (quadrupole, etc.).")
-    name: str = ROField(default="<Initialized>", description="name of element.")
-    num_cartesian_map: int = ROField(
-        default=0, attr="num_cartesian_map", tao_name="num#cartesian_map"
+    key: str = Field(default=0, description="Element class (quadrupole, etc.).", frozen=True)
+    name: str = Field(default="<Initialized>", description="name of element.", frozen=True)
+    num_cartesian_map: int = Field(default=0, alias="num#cartesian_map", frozen=True)
+    num_cylindrical_map: int = Field(default=0, alias="num#cylindrical_map", frozen=True)
+    num_gen_grad_map: int = Field(default=0, alias="num#gen_grad_map", frozen=True)
+    num_grid_field: int = Field(default=0, alias="num#grid_field", frozen=True)
+    ref_time: float = Field(
+        default=0.0, description="Time ref particle passes exit end.", frozen=True
     )
-    num_cylindrical_map: int = ROField(
-        default=0, attr="num_cylindrical_map", tao_name="num#cylindrical_map"
+    s: float = Field(
+        default=0.0, description="longitudinal ref position at the exit end.", frozen=True
     )
-    num_gen_grad_map: int = ROField(default=0, attr="num_gen_grad_map", tao_name="num#gen_grad_map")
-    num_grid_field: int = ROField(default=0, attr="num_grid_field", tao_name="num#grid_field")
-    ref_time: float = ROField(default=0.0, description="Time ref particle passes exit end.")
-    s: float = ROField(default=0.0, description="longitudinal ref position at the exit end.")
-    s_start: float = ROField(default=0.0, description="longitudinal ref position at entrance_end")
+    s_start: float = Field(
+        default=0.0, description="longitudinal ref position at entrance_end", frozen=True
+    )
     type: str = Field(default="", description="type name.")
-    universe: int = ROField(default=0)
+    universe: int = Field(default=0, frozen=True)
 
 
 class ElementLordSlave(TaoModel):
@@ -1406,11 +1331,11 @@ class ElementLordSlave(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_lord_slave"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    key: str = ROField(default="")
-    location_name: str = ROField(default="")
-    name: str = ROField(default="")
-    status: str = ROField(default="")
-    type: str = ROField(default="")
+    key: str = Field(default="", frozen=True)
+    location_name: str = Field(default="", frozen=True)
+    name: str = Field(default="", frozen=True)
+    status: str = Field(default="", frozen=True)
+    type: str = Field(default="", frozen=True)
 
 
 class ElementMat6(TaoModel):
@@ -1430,12 +1355,12 @@ class ElementMat6(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_mat6"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    data_1: FloatSequence = ROField(default_factory=list, max_length=6, attr="data_1", tao_name="1")
-    data_2: FloatSequence = ROField(default_factory=list, max_length=6, attr="data_2", tao_name="2")
-    data_3: FloatSequence = ROField(default_factory=list, max_length=6, attr="data_3", tao_name="3")
-    data_4: FloatSequence = ROField(default_factory=list, max_length=6, attr="data_4", tao_name="4")
-    data_5: FloatSequence = ROField(default_factory=list, max_length=6, attr="data_5", tao_name="5")
-    data_6: FloatSequence = ROField(default_factory=list, max_length=6, attr="data_6", tao_name="6")
+    data_1: FloatSequence = Field(default_factory=list, max_length=6, alias="1", frozen=True)
+    data_2: FloatSequence = Field(default_factory=list, max_length=6, alias="2", frozen=True)
+    data_3: FloatSequence = Field(default_factory=list, max_length=6, alias="3", frozen=True)
+    data_4: FloatSequence = Field(default_factory=list, max_length=6, alias="4", frozen=True)
+    data_5: FloatSequence = Field(default_factory=list, max_length=6, alias="5", frozen=True)
+    data_6: FloatSequence = Field(default_factory=list, max_length=6, alias="6", frozen=True)
 
 
 class ElementMat6Error(TaoModel):
@@ -1450,7 +1375,7 @@ class ElementMat6Error(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_mat6"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    symplectic_error: float = ROField(default=0.0)
+    symplectic_error: float = Field(default=0.0, frozen=True)
 
 
 class ElementMat6Vec0(TaoModel):
@@ -1465,7 +1390,7 @@ class ElementMat6Vec0(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_mat6"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    vec0: FloatSequence = ROField(default_factory=list, max_length=6)
+    vec0: FloatSequence = Field(default_factory=list, max_length=6, frozen=True)
 
 
 class ElementMultipoles_Data(TaoModel):
@@ -1486,13 +1411,13 @@ class ElementMultipoles_Data(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_multipoles"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    an_equiv: float = ROField(default=0.0, attr="an_equiv", tao_name="An (equiv)")
-    bn_equiv: float = ROField(default=0.0, attr="bn_equiv", tao_name="Bn (equiv)")
-    index: int = ROField(default=0)
-    knl: float = ROField(default=0.0, attr="knl", tao_name="KnL")
-    knl_w_tilt: float = ROField(default=0.0, attr="knl_w_tilt", tao_name="KnL (w/Tilt)")
-    tn: float = ROField(default=0.0, attr="tn", tao_name="Tn")
-    tn_w_tilt: float = ROField(default=0.0, attr="tn_w_tilt", tao_name="Tn (w/Tilt)")
+    an_equiv: float = Field(default=0.0, alias="An (equiv)", frozen=True)
+    bn_equiv: float = Field(default=0.0, alias="Bn (equiv)", frozen=True)
+    index: int = Field(default=0, frozen=True)
+    knl: float = Field(default=0.0, alias="KnL", frozen=True)
+    knl_w_tilt: float = Field(default=0.0, alias="KnL (w/Tilt)", frozen=True)
+    tn: float = Field(default=0.0, alias="Tn", frozen=True)
+    tn_w_tilt: float = Field(default=0.0, alias="Tn (w/Tilt)", frozen=True)
 
 
 class ElementMultipoles(TaoModel):
@@ -1513,9 +1438,10 @@ class ElementMultipoles(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_multipoles"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    data: Sequence[ElementMultipoles_Data] = ROField(
+    data: Sequence[ElementMultipoles_Data] = Field(
         default_factory=list,
         description="Structure which corresponds to Tao `pipe ele:multipoles 13`, for example.",
+        frozen=True,
     )
     multipoles_on: bool = Field(default=True, description="For turning multipoles on/off")
     scale_multipoles: bool | None = Field(
@@ -1545,13 +1471,13 @@ class ElementMultipolesAB_Data(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_multipoles"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    an: float = ROField(default=0.0, attr="an", tao_name="An")
-    an_w_tilt: float = ROField(default=0.0, attr="an_w_tilt", tao_name="An (w/Tilt)")
-    bn: float = ROField(default=0.0, attr="bn", tao_name="Bn")
-    bn_w_tilt: float = ROField(default=0.0, attr="bn_w_tilt", tao_name="Bn (w/Tilt)")
-    index: int = ROField(default=0)
-    knl_equiv: float = ROField(default=0.0, attr="knl_equiv", tao_name="KnL (equiv)")
-    tn_equiv: float = ROField(default=0.0, attr="tn_equiv", tao_name="Tn (equiv)")
+    an: float = Field(default=0.0, alias="An", frozen=True)
+    an_w_tilt: float = Field(default=0.0, alias="An (w/Tilt)", frozen=True)
+    bn: float = Field(default=0.0, alias="Bn", frozen=True)
+    bn_w_tilt: float = Field(default=0.0, alias="Bn (w/Tilt)", frozen=True)
+    index: int = Field(default=0, frozen=True)
+    knl_equiv: float = Field(default=0.0, alias="KnL (equiv)", frozen=True)
+    tn_equiv: float = Field(default=0.0, alias="Tn (equiv)", frozen=True)
 
 
 class ElementMultipolesAB(TaoModel):
@@ -1569,9 +1495,10 @@ class ElementMultipolesAB(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_multipoles"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    data: Sequence[ElementMultipolesAB_Data] = ROField(
+    data: Sequence[ElementMultipolesAB_Data] = Field(
         default_factory=list,
         description="Structure which corresponds to Tao `pipe ele:multipoles 4`, for example.",
+        frozen=True,
     )
     multipoles_on: bool = Field(default=True, description="For turning multipoles on/off")
 
@@ -1596,15 +1523,15 @@ class ElementMultipolesScaled_Data(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_multipoles"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    an: float = ROField(default=0.0, attr="an", tao_name="An")
-    an_scaled: float = ROField(default=0.0, attr="an_scaled", tao_name="An (Scaled)")
-    an_w_tilt: float = ROField(default=0.0, attr="an_w_tilt", tao_name="An (w/Tilt)")
-    bn: float = ROField(default=0.0, attr="bn", tao_name="Bn")
-    bn_scaled: float = ROField(default=0.0, attr="bn_scaled", tao_name="Bn (Scaled)")
-    bn_w_tilt: float = ROField(default=0.0, attr="bn_w_tilt", tao_name="Bn (w/Tilt)")
-    index: int = ROField(default=0)
-    knl_equiv: float = ROField(default=0.0, attr="knl_equiv", tao_name="KnL (equiv)")
-    tn_equiv: float = ROField(default=0.0, attr="tn_equiv", tao_name="Tn (equiv)")
+    an: float = Field(default=0.0, alias="An", frozen=True)
+    an_scaled: float = Field(default=0.0, alias="An (Scaled)", frozen=True)
+    an_w_tilt: float = Field(default=0.0, alias="An (w/Tilt)", frozen=True)
+    bn: float = Field(default=0.0, alias="Bn", frozen=True)
+    bn_scaled: float = Field(default=0.0, alias="Bn (Scaled)", frozen=True)
+    bn_w_tilt: float = Field(default=0.0, alias="Bn (w/Tilt)", frozen=True)
+    index: int = Field(default=0, frozen=True)
+    knl_equiv: float = Field(default=0.0, alias="KnL (equiv)", frozen=True)
+    tn_equiv: float = Field(default=0.0, alias="Tn (equiv)", frozen=True)
 
 
 class ElementMultipolesScaled(TaoModel):
@@ -1625,9 +1552,10 @@ class ElementMultipolesScaled(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_multipoles"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    data: Sequence[ElementMultipolesScaled_Data] = ROField(
+    data: Sequence[ElementMultipolesScaled_Data] = Field(
         default_factory=list,
         description="Structure which corresponds to Tao `pipe ele:multipoles 16`, for example.",
+        frozen=True,
     )
     multipoles_on: bool = Field(default=True, description="For turning multipoles on/off")
     scale_multipoles: bool = Field(
@@ -1689,64 +1617,76 @@ class ElementOrbit(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_orbit"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    beta: float = ROField(default=-1.0, description="Velocity / c_light.")
-    charge: float = ROField(
+    beta: float = Field(default=-1.0, description="Velocity / c_light.", frozen=True)
+    charge: float = Field(
         default=0.0,
         description=(
             "Macroparticle weight (which is different from particle species charge). "
             "For some space charge calcs the weight is in Coulombs."
         ),
+        frozen=True,
     )
-    direction: int = ROField(
+    direction: int = Field(
         default=1,
         description=(
             "+1 or -1. Sign of longitudinal direction of motion (ds/dt). This is "
             "independent of the element orientation."
         ),
+        frozen=True,
     )
-    dt_ref: float = ROField(
+    dt_ref: float = Field(
         default=0.0,
         description=(
             "Used in: * time tracking for computing z. * by coherent photons = path_length/c_light."
         ),
+        frozen=True,
     )
-    field: FloatSequence = ROField(
-        default=[0.0, 0.0], max_length=2, description="Photon E-field intensity (x,y)."
+    field: FloatSequence = Field(
+        default=[0.0, 0.0], max_length=2, description="Photon E-field intensity (x,y).", frozen=True
     )
-    ix_ele: int = ROField(
+    ix_ele: int = Field(
         default=-1,
         description=(
             "Index of the lattice element the particle is in. May be -1 if element is "
             "not associated with a lattice."
         ),
+        frozen=True,
     )
-    location: str = ROField(default="", description="upstream_end$, inside$, or downstream_end$")
-    p0c: float = ROField(
+    location: str = Field(
+        default="", description="upstream_end$, inside$, or downstream_end$", frozen=True
+    )
+    p0c: float = Field(
         default=0.0,
         description=(
             "For non-photons: Reference momentum. For photons: Photon momentum (not reference)."
         ),
+        frozen=True,
     )
-    phase: FloatSequence = ROField(
+    phase: FloatSequence = Field(
         default=[0.0, 0.0],
         max_length=2,
         description="Photon E-field phase (x,y). For charged particles, phase(1) is RF phase.",
+        frozen=True,
     )
-    px: float = ROField(default=0.0)
-    py: float = ROField(default=0.0)
-    pz: float = ROField(default=0.0)
-    s: float = ROField(default=0.0, description="Longitudinal position")
-    species: str = ROField(default="", description="positron$, proton$, etc.")
-    spin: FloatSequence = ROField(default=[0.0, 0.0, 0.0], max_length=3, description="Spin.")
-    state: str = ROField(
-        default="", description="alive$, lost$, lost_neg_x_aperture$, lost_pz$, etc."
+    px: float = Field(default=0.0, frozen=True)
+    py: float = Field(default=0.0, frozen=True)
+    pz: float = Field(default=0.0, frozen=True)
+    s: float = Field(default=0.0, description="Longitudinal position", frozen=True)
+    species: str = Field(default="", description="positron$, proton$, etc.", frozen=True)
+    spin: FloatSequence = Field(
+        default=[0.0, 0.0, 0.0], max_length=3, description="Spin.", frozen=True
     )
-    t: float = ROField(
-        default=0.0, description="Absolute time (not relative to reference). Note: Quad precision!"
+    state: str = Field(
+        default="", description="alive$, lost$, lost_neg_x_aperture$, lost_pz$, etc.", frozen=True
     )
-    x: float = ROField(default=0.0)
-    y: float = ROField(default=0.0)
-    z: float = ROField(default=0.0)
+    t: float = Field(
+        default=0.0,
+        description="Absolute time (not relative to reference). Note: Quad precision!",
+        frozen=True,
+    )
+    x: float = Field(default=0.0, frozen=True)
+    y: float = Field(default=0.0, frozen=True)
+    z: float = Field(default=0.0, frozen=True)
 
 
 class ElementPhotonBase(TaoModel):
@@ -1762,8 +1702,8 @@ class ElementPhotonBase(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_photon"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    has_material: bool = ROField(default=False, attr="has_material", tao_name="has#material")
-    has_pixel: bool = ROField(default=False, attr="has_pixel", tao_name="has#pixel")
+    has_material: bool = Field(default=False, alias="has#material", frozen=True)
+    has_pixel: bool = Field(default=False, alias="has#pixel", frozen=True)
 
 
 class ElementPhotonCurvature(TaoModel):
@@ -1788,13 +1728,13 @@ class ElementPhotonCurvature(TaoModel):
 
     elliptical_curvature: FloatSequence = Field(default_factory=list, max_length=3)
     spherical_curvature: float = Field(default=0.0)
-    xy_0: FloatSequence = Field(default_factory=list, max_length=7, attr="xy_0", tao_name="xy(0,:)")
-    xy_1: FloatSequence = Field(default_factory=list, max_length=7, attr="xy_1", tao_name="xy(1,:)")
-    xy_2: FloatSequence = Field(default_factory=list, max_length=7, attr="xy_2", tao_name="xy(2,:)")
-    xy_3: FloatSequence = Field(default_factory=list, max_length=7, attr="xy_3", tao_name="xy(3,:)")
-    xy_4: FloatSequence = Field(default_factory=list, max_length=7, attr="xy_4", tao_name="xy(4,:)")
-    xy_5: FloatSequence = Field(default_factory=list, max_length=7, attr="xy_5", tao_name="xy(5,:)")
-    xy_6: FloatSequence = Field(default_factory=list, max_length=7, attr="xy_6", tao_name="xy(6,:)")
+    xy_0: FloatSequence = Field(default_factory=list, max_length=7, alias="xy(0,:)")
+    xy_1: FloatSequence = Field(default_factory=list, max_length=7, alias="xy(1,:)")
+    xy_2: FloatSequence = Field(default_factory=list, max_length=7, alias="xy(2,:)")
+    xy_3: FloatSequence = Field(default_factory=list, max_length=7, alias="xy(3,:)")
+    xy_4: FloatSequence = Field(default_factory=list, max_length=7, alias="xy(4,:)")
+    xy_5: FloatSequence = Field(default_factory=list, max_length=7, alias="xy(5,:)")
+    xy_6: FloatSequence = Field(default_factory=list, max_length=7, alias="xy(6,:)")
 
 
 class ElementPhotonMaterial(TaoModel):
@@ -1813,13 +1753,11 @@ class ElementPhotonMaterial(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_photon"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    f0_m1: complex | None = ROField(default=None, attr="f0_m1", tao_name="F0_m1")
-    f0_m2: complex = ROField(default=0j, attr="f0_m2", tao_name="F0_m2")
-    f_h: complex = ROField(default=0j, attr="f_h", tao_name="F_H")
-    f_hbar: complex = ROField(default=0j, attr="f_hbar", tao_name="F_Hbar")
-    sqrt_f_h_f_hbar: complex = ROField(
-        default=0j, attr="sqrt_f_h_f_hbar", tao_name="Sqrt(F_H*F_Hbar)"
-    )
+    f0_m1: complex | None = Field(default=None, alias="F0_m1", frozen=True)
+    f0_m2: complex = Field(default=0j, alias="F0_m2", frozen=True)
+    f_h: complex = Field(default=0j, alias="F_H", frozen=True)
+    f_hbar: complex = Field(default=0j, alias="F_Hbar", frozen=True)
+    sqrt_f_h_f_hbar: complex = Field(default=0j, alias="Sqrt(F_H*F_Hbar)", frozen=True)
 
 
 class ElementTwiss(TaoModel):
@@ -1850,23 +1788,23 @@ class ElementTwiss(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_twiss"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    alpha_a: float = ROField(default=0.0)
-    alpha_b: float = ROField(default=0.0)
-    beta_a: float = ROField(default=0.0)
-    beta_b: float = ROField(default=0.0)
-    eta_a: float = ROField(default=0.0)
-    eta_b: float = ROField(default=0.0)
-    eta_x: float = ROField(default=0.0)
-    eta_y: float = ROField(default=0.0)
-    etap_a: float = ROField(default=0.0)
-    etap_b: float = ROField(default=0.0)
-    etap_x: float = ROField(default=0.0)
-    etap_y: float = ROField(default=0.0)
-    gamma_a: float = ROField(default=0.0)
-    gamma_b: float = ROField(default=0.0)
-    mode_flip: bool = ROField(default=False)
-    phi_a: float = ROField(default=0.0)
-    phi_b: float = ROField(default=0.0)
+    alpha_a: float = Field(default=0.0, frozen=True)
+    alpha_b: float = Field(default=0.0, frozen=True)
+    beta_a: float = Field(default=0.0, frozen=True)
+    beta_b: float = Field(default=0.0, frozen=True)
+    eta_a: float = Field(default=0.0, frozen=True)
+    eta_b: float = Field(default=0.0, frozen=True)
+    eta_x: float = Field(default=0.0, frozen=True)
+    eta_y: float = Field(default=0.0, frozen=True)
+    etap_a: float = Field(default=0.0, frozen=True)
+    etap_b: float = Field(default=0.0, frozen=True)
+    etap_x: float = Field(default=0.0, frozen=True)
+    etap_y: float = Field(default=0.0, frozen=True)
+    gamma_a: float = Field(default=0.0, frozen=True)
+    gamma_b: float = Field(default=0.0, frozen=True)
+    mode_flip: bool = Field(default=False, frozen=True)
+    phi_a: float = Field(default=0.0, frozen=True)
+    phi_b: float = Field(default=0.0, frozen=True)
 
 
 class ElementWakeBase(TaoModel):
@@ -1899,56 +1837,34 @@ class ElementWakeBase(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_wake"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    has_lr_mode: bool = ROField(default=False, attr="has_lr_mode", tao_name="has#lr_mode")
-    has_sr_long: bool = ROField(default=False, attr="has_sr_long", tao_name="has#sr_long")
-    has_sr_trans: bool = ROField(default=False, attr="has_sr_trans", tao_name="has#sr_trans")
+    has_lr_mode: bool = Field(default=False, alias="has#lr_mode", frozen=True)
+    has_sr_long: bool = Field(default=False, alias="has#sr_long", frozen=True)
+    has_sr_trans: bool = Field(default=False, alias="has#sr_trans", frozen=True)
     lr_amp_scale: float = Field(
-        default=1.0,
-        description="Wake amplitude scale factor.",
-        attr="lr_amp_scale",
-        tao_name="lr%amp_scale",
+        default=1.0, description="Wake amplitude scale factor.", alias="lr%amp_scale"
     )
     lr_freq_spread: float = Field(
         default=0.0,
         description="Random frequency spread of long range modes.",
-        attr="lr_freq_spread",
-        tao_name="lr%freq_spread",
+        alias="lr%freq_spread",
     )
     lr_self_wake_on: bool = Field(
-        default=True,
-        description="Long range self-wake used in tracking?",
-        attr="lr_self_wake_on",
-        tao_name="lr%self_wake_on",
+        default=True, description="Long range self-wake used in tracking?", alias="lr%self_wake_on"
     )
     lr_time_scale: float = Field(
-        default=1.0,
-        description="time scale factor.",
-        attr="lr_time_scale",
-        tao_name="lr%time_scale",
+        default=1.0, description="time scale factor.", alias="lr%time_scale"
     )
     sr_amp_scale: float = Field(
-        default=1.0,
-        description="Wake amplitude scale factor.",
-        attr="sr_amp_scale",
-        tao_name="sr%amp_scale",
+        default=1.0, description="Wake amplitude scale factor.", alias="sr%amp_scale"
     )
     sr_scale_with_length: bool = Field(
-        default=True,
-        description="Scale wake with element length?",
-        attr="sr_scale_with_length",
-        tao_name="sr%scale_with_length",
+        default=True, description="Scale wake with element length?", alias="sr%scale_with_length"
     )
     sr_z_max: float = Field(
-        default=0.0,
-        description="Max allowable z value. 0-> ignore",
-        attr="sr_z_max",
-        tao_name="sr%z_max",
+        default=0.0, description="Max allowable z value. 0-> ignore", alias="sr%z_max"
     )
     sr_z_scale: float = Field(
-        default=1.0,
-        description="z-distance scale factor.",
-        attr="sr_z_scale",
-        tao_name="sr%z_scale",
+        default=1.0, description="z-distance scale factor.", alias="sr%z_scale"
     )
 
 
@@ -2030,12 +1946,12 @@ class ElementWall3DTable_Data(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_wall3d"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    j: int = ROField(default=0)
-    radius_x: float = ROField(default=0.0)
-    radius_y: float = ROField(default=0.0)
-    tilt: float = ROField(default=0.0)
-    x: float = ROField(default=0.0)
-    y: float = ROField(default=0.0)
+    j: int = Field(default=0, frozen=True)
+    radius_x: float = Field(default=0.0, frozen=True)
+    radius_y: float = Field(default=0.0, frozen=True)
+    tilt: float = Field(default=0.0, frozen=True)
+    x: float = Field(default=0.0, frozen=True)
+    y: float = Field(default=0.0, frozen=True)
 
 
 class ElementWall3DTable(TaoModel):
@@ -2059,9 +1975,10 @@ class ElementWall3DTable(TaoModel):
     _tao_command_attr_: ClassVar[str] = "ele_wall3d"
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
-    data: Sequence[ElementWall3DTable_Data] = ROField(
+    data: Sequence[ElementWall3DTable_Data] = Field(
         default_factory=list,
         description="Structure which corresponds to Tao `pipe ele:wall3d 1 1 table`, for example.",
+        frozen=True,
     )
     r0: FloatSequence = Field(
         default=[0.0, 0.0],
@@ -2071,11 +1988,9 @@ class ElementWall3DTable(TaoModel):
         ),
     )
     s: float = Field(default=0.0, description="Longitudinal position")
-    section: int = ROField(default=0)
-    vertex: int = ROField(default=0)
-    wall3d_section_type: str = ROField(
-        default="", attr="wall3d_section_type", tao_name="wall3d_section^type"
-    )
+    section: int = Field(default=0, frozen=True)
+    vertex: int = Field(default=0, frozen=True)
+    wall3d_section_type: str = Field(default="", alias="wall3d_section^type", frozen=True)
 
 
 class SpaceChargeCom(TaoSettableModel):
@@ -2304,7 +2219,9 @@ class TaoGlobal(TaoSettableModel):
         default=0.0, description="Fractional Merit change below which an optimizer will stop."
     )
     draw_curve_off_scale_warn: bool = Field(default=True, description="Display warning on graphs?")
-    external_plotting: bool = ROField(default=False, description="Used with matplotlib and gui.")
+    external_plotting: bool = Field(
+        default=False, description="Used with matplotlib and gui.", frozen=True
+    )
     label_keys: bool = Field(default=True, description="For lat_layout plots")
     label_lattice_elements: bool = Field(default=True, description="For lat_layout plots")
     lattice_calc_on: bool = Field(

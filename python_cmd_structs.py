@@ -7,9 +7,10 @@ from __future__ import annotations
 import ast
 import os
 import pathlib
+import re
 import sys
 from types import ModuleType
-from typing import Any, Iterable, Literal, NamedTuple, Sequence, get_args
+from typing import Any, Iterable, Literal, Mapping, NamedTuple, Sequence, get_args
 
 import jinja2
 import numpy as np
@@ -652,7 +653,7 @@ class PipeOutputStructure(pydantic.BaseModel):
             if (isinstance(value, list) and not isinstance(value[0], (str, int, float)))
             or isinstance(value, dict)
         }
-        members: dict[str, PipeOutputParameter | PipeOutputStructure] = (
+        members: Mapping[str, PipeOutputParameter | PipeOutputStructure] = (
             tao_special_parser_parameter_dict(
                 cmd,
                 path=full_path,
@@ -677,7 +678,7 @@ class PipeOutputStructure(pydantic.BaseModel):
                     )
                     break
 
-            if key in optional:
+            if any(re.match(pat, key) for pat in optional):
                 member.optional = True
                 member.default = None
 
@@ -700,7 +701,9 @@ class PipeOutputStructure(pydantic.BaseModel):
 
         default_comment = f"Structure which corresponds to Tao `pipe {cmd.cmd}`, for example."
 
-        missing_optional_keys = {key for key in optional if key not in members}
+        missing_optional_keys = {
+            pat for pat in optional if not any(re.match(pat, key) for key in members)
+        }
         if missing_optional_keys:
             assert not missing_optional_keys, (
                 f"Missing optional key(s) in source example: {missing_optional_keys}"
@@ -1016,6 +1019,7 @@ def generate_structures():
         class_name="BeamInit",
         reference_classes=(structs_by_name["beam_init_struct"],),
         skip_if_0=("a_emit", "b_emit", "a_norm_emit", "b_norm_emit"),
+        mark_optional=("grid_.*", "ellipse_.*", "n_bunch", "n_particle"),
         tao_command_default_args={
             "ix_branch": 0,
             "ix_uni": 1,

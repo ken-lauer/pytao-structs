@@ -20,6 +20,7 @@ from typing import (
 
 import numpy as np
 import pydantic  # noqa: F401
+from pydantic import Field  # noqa: F401
 from pytao import Tao
 from rich.pretty import pretty_repr
 from typing_extensions import Self
