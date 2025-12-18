@@ -921,6 +921,36 @@ class ElementBunchParams(TaoModel):
     twiss_beta_x : float
     twiss_beta_y : float
     twiss_beta_z : float
+    twiss_dalpha_dpz_a : float
+    twiss_dalpha_dpz_b : float
+    twiss_dalpha_dpz_c : float
+    twiss_dalpha_dpz_x : float
+    twiss_dalpha_dpz_y : float
+    twiss_dalpha_dpz_z : float
+    twiss_dbeta_dpz_a : float
+    twiss_dbeta_dpz_b : float
+    twiss_dbeta_dpz_c : float
+    twiss_dbeta_dpz_x : float
+    twiss_dbeta_dpz_y : float
+    twiss_dbeta_dpz_z : float
+    twiss_deta_dpz_a : float
+    twiss_deta_dpz_b : float
+    twiss_deta_dpz_c : float
+    twiss_deta_dpz_x : float
+    twiss_deta_dpz_y : float
+    twiss_deta_dpz_z : float
+    twiss_deta_ds_a : float
+    twiss_deta_ds_b : float
+    twiss_deta_ds_c : float
+    twiss_deta_ds_x : float
+    twiss_deta_ds_y : float
+    twiss_deta_ds_z : float
+    twiss_detap_dpz_a : float
+    twiss_detap_dpz_b : float
+    twiss_detap_dpz_c : float
+    twiss_detap_dpz_x : float
+    twiss_detap_dpz_y : float
+    twiss_detap_dpz_z : float
     twiss_emit_a : float
     twiss_emit_b : float
     twiss_emit_c : float
@@ -1065,6 +1095,36 @@ class ElementBunchParams(TaoModel):
     twiss_beta_x: float = Field(default=0.0, frozen=True)
     twiss_beta_y: float = Field(default=0.0, frozen=True)
     twiss_beta_z: float = Field(default=0.0, frozen=True)
+    twiss_dalpha_dpz_a: float = Field(default=0.0, frozen=True)
+    twiss_dalpha_dpz_b: float = Field(default=0.0, frozen=True)
+    twiss_dalpha_dpz_c: float = Field(default=0.0, frozen=True)
+    twiss_dalpha_dpz_x: float = Field(default=0.0, frozen=True)
+    twiss_dalpha_dpz_y: float = Field(default=0.0, frozen=True)
+    twiss_dalpha_dpz_z: float = Field(default=0.0, frozen=True)
+    twiss_dbeta_dpz_a: float = Field(default=0.0, frozen=True)
+    twiss_dbeta_dpz_b: float = Field(default=0.0, frozen=True)
+    twiss_dbeta_dpz_c: float = Field(default=0.0, frozen=True)
+    twiss_dbeta_dpz_x: float = Field(default=0.0, frozen=True)
+    twiss_dbeta_dpz_y: float = Field(default=0.0, frozen=True)
+    twiss_dbeta_dpz_z: float = Field(default=0.0, frozen=True)
+    twiss_deta_dpz_a: float = Field(default=0.0, frozen=True)
+    twiss_deta_dpz_b: float = Field(default=0.0, frozen=True)
+    twiss_deta_dpz_c: float = Field(default=0.0, frozen=True)
+    twiss_deta_dpz_x: float = Field(default=0.0, frozen=True)
+    twiss_deta_dpz_y: float = Field(default=0.0, frozen=True)
+    twiss_deta_dpz_z: float = Field(default=0.0, frozen=True)
+    twiss_deta_ds_a: float = Field(default=0.0, frozen=True)
+    twiss_deta_ds_b: float = Field(default=0.0, frozen=True)
+    twiss_deta_ds_c: float = Field(default=0.0, frozen=True)
+    twiss_deta_ds_x: float = Field(default=0.0, frozen=True)
+    twiss_deta_ds_y: float = Field(default=0.0, frozen=True)
+    twiss_deta_ds_z: float = Field(default=0.0, frozen=True)
+    twiss_detap_dpz_a: float = Field(default=0.0, frozen=True)
+    twiss_detap_dpz_b: float = Field(default=0.0, frozen=True)
+    twiss_detap_dpz_c: float = Field(default=0.0, frozen=True)
+    twiss_detap_dpz_x: float = Field(default=0.0, frozen=True)
+    twiss_detap_dpz_y: float = Field(default=0.0, frozen=True)
+    twiss_detap_dpz_z: float = Field(default=0.0, frozen=True)
     twiss_emit_a: float = Field(default=0.0, frozen=True)
     twiss_emit_b: float = Field(default=0.0, frozen=True)
     twiss_emit_c: float = Field(default=0.0, frozen=True)
@@ -1220,8 +1280,6 @@ class ElementHead(TaoModel):
     ----------
     alias : str
         Another name.
-    descrip : str
-        Description string.
     has_ab_multipoles : bool
     has_ac_kick : bool
     has_control : bool
@@ -1267,7 +1325,6 @@ class ElementHead(TaoModel):
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
     alias: str = Field(default="", description="Another name.")
-    descrip: str = Field(default="", description="Description string.")
     has_ab_multipoles: bool = Field(default=False, alias="has#ab_multipoles", frozen=True)
     has_ac_kick: bool = Field(default=False, alias="has#ac_kick", frozen=True)
     has_control: bool = Field(default=False, alias="has#control", frozen=True)
@@ -1771,6 +1828,22 @@ class ElementTwiss(TaoModel):
     alpha_b : float
     beta_a : float
     beta_b : float
+    dalpha_dpz_a : float
+    dalpha_dpz_b : float
+    dbeta_dpz_a : float
+    dbeta_dpz_b : float
+    deta_dpz_a : float
+    deta_dpz_b : float
+    deta_dpz_x : float
+    deta_dpz_y : float
+    deta_ds_a : float
+    deta_ds_b : float
+    deta_dsx : float
+    deta_dsy : float
+    detap_dpz_a : float
+    detap_dpz_b : float
+    detap_dpz_x : float
+    detap_dpz_y : float
     eta_a : float
     eta_b : float
     eta_x : float
@@ -1793,6 +1866,22 @@ class ElementTwiss(TaoModel):
     alpha_b: float = Field(default=0.0, frozen=True)
     beta_a: float = Field(default=0.0, frozen=True)
     beta_b: float = Field(default=0.0, frozen=True)
+    dalpha_dpz_a: float = Field(default=0.0, frozen=True)
+    dalpha_dpz_b: float = Field(default=0.0, frozen=True)
+    dbeta_dpz_a: float = Field(default=0.0, frozen=True)
+    dbeta_dpz_b: float = Field(default=0.0, frozen=True)
+    deta_dpz_a: float = Field(default=0.0, frozen=True)
+    deta_dpz_b: float = Field(default=0.0, frozen=True)
+    deta_dpz_x: float = Field(default=0.0, frozen=True)
+    deta_dpz_y: float = Field(default=0.0, frozen=True)
+    deta_ds_a: float = Field(default=0.0, frozen=True)
+    deta_ds_b: float = Field(default=0.0, frozen=True)
+    deta_dsx: float = Field(default=0.0, frozen=True)
+    deta_dsy: float = Field(default=0.0, frozen=True)
+    detap_dpz_a: float = Field(default=0.0, frozen=True)
+    detap_dpz_b: float = Field(default=0.0, frozen=True)
+    detap_dpz_x: float = Field(default=0.0, frozen=True)
+    detap_dpz_y: float = Field(default=0.0, frozen=True)
     eta_a: float = Field(default=0.0, frozen=True)
     eta_b: float = Field(default=0.0, frozen=True)
     eta_x: float = Field(default=0.0, frozen=True)

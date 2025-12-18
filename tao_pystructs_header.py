@@ -64,7 +64,7 @@ def _check_equality(obj1: Any, obj2: Any) -> bool:
                 getattr(obj1, attr),
                 getattr(obj2, attr),
             )
-            for attr, fld in obj1.model_fields.items()
+            for attr, fld in type(obj1).model_fields.items()
             if not fld.exclude
         )
 
@@ -186,7 +186,7 @@ class TaoSettableModel(TaoModel):
         """Names of all 'settable' (modifiable) fields."""
         return {
             attr: field_info
-            for attr, field_info in self.model_fields.items()
+            for attr, field_info in type(self).model_fields.items()
             if not field_info.frozen
         }
 

@@ -24,6 +24,8 @@ import bmad_struct_parser.util
 from bmad_struct_parser import load_configured_structures
 from bmad_struct_parser.parser import Structure, StructureMember
 
+import gen_attrs
+
 # from .generated import tao_structs, bmad_structs
 DefaultType = (
     bool | int | str | float | complex | Sequence[float] | Sequence[int] | Sequence[str] | None
