@@ -50,7 +50,7 @@ def _check_equality(obj1: Any, obj2: Any) -> bool:
                 getattr(obj1, attr),
                 getattr(obj2, attr),
             )
-            for attr, fld in obj1.model_fields.items()
+            for attr, fld in type(obj1).model_fields.items()
             if not fld.exclude
         )
 
@@ -147,7 +147,7 @@ class TaoAttributesModel(
         """Names of all 'settable' (modifiable) fields."""
         return [
             attr
-            for attr, field_info in self.model_fields.items()
+            for attr, field_info in type(self).model_fields.items()
             if not field_info.frozen and attr not in {"key"}
         ]
 
@@ -230,7 +230,7 @@ class TaoAttributesModel(
             if attr in self._tao_skip_if_0_ and value == 0:
                 continue
 
-            fld = self.model_fields[attr]
+            fld = type(self).model_fields[attr]
             name = fld.serialization_alias or attr
             if index is None:
                 cmds.append(f"set element {ele_id} {name} = {value}")
@@ -435,7 +435,6 @@ class AC_KickerAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     t_offset : float
     tilt : float
     tilt_tot : float
@@ -488,7 +487,6 @@ class AC_KickerAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     t_offset: float = Field(default=0.0, alias="T_OFFSET", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
@@ -662,6 +660,10 @@ class Beginning_EleAttributes(TaoAttributesModel):
     dalpha_dpz_b_stored : float
     dbeta_dpz_a_stored : float
     dbeta_dpz_b_stored : float
+    dcmat_dpz_11_stored : float
+    dcmat_dpz_12_stored : float
+    dcmat_dpz_21_stored : float
+    dcmat_dpz_22_stored : float
     deta_dpz_x_stored : float
     deta_dpz_y_stored : float
     detap_dpz_x_stored : float
@@ -716,6 +718,10 @@ class Beginning_EleAttributes(TaoAttributesModel):
     dalpha_dpz_b_stored: float = Field(default=0.0, alias="DALPHA_DPZ_B_STORED", frozen=True)
     dbeta_dpz_a_stored: float = Field(default=0.0, alias="DBETA_DPZ_A_STORED", frozen=True)
     dbeta_dpz_b_stored: float = Field(default=0.0, alias="DBETA_DPZ_B_STORED", frozen=True)
+    dcmat_dpz_11_stored: float = Field(default=0.0, alias="DCMAT_DPZ_11_STORED", frozen=True)
+    dcmat_dpz_12_stored: float = Field(default=0.0, alias="DCMAT_DPZ_12_STORED", frozen=True)
+    dcmat_dpz_21_stored: float = Field(default=0.0, alias="DCMAT_DPZ_21_STORED", frozen=True)
+    dcmat_dpz_22_stored: float = Field(default=0.0, alias="DCMAT_DPZ_22_STORED", frozen=True)
     deta_dpz_x_stored: float = Field(default=0.0, alias="DETA_DPZ_X_STORED", frozen=True)
     deta_dpz_y_stored: float = Field(default=0.0, alias="DETA_DPZ_Y_STORED", frozen=True)
     detap_dpz_x_stored: float = Field(default=0.0, alias="DETAP_DPZ_X_STORED", frozen=True)
@@ -786,7 +792,6 @@ class Crab_CavityAttributes(TaoAttributesModel):
     rf_frequency : float
     rf_wavelength : float
     slave_status : str
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -840,7 +845,6 @@ class Crab_CavityAttributes(TaoAttributesModel):
     rf_frequency: float = Field(default=0.0, alias="RF_FREQUENCY", frozen=True)
     rf_wavelength: float = Field(default=0.0, alias="RF_WAVELENGTH", frozen=True)
     slave_status: str = Field(default="", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -1122,7 +1126,6 @@ class DriftAttributes(TaoAttributesModel):
     p0c : float
     ref_time_start : float
     slave_status : str
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -1162,7 +1165,6 @@ class DriftAttributes(TaoAttributesModel):
     p0c: float = Field(default=0.0, alias="P0C", frozen=True)
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -1222,7 +1224,6 @@ class E_GunAttributes(TaoAttributesModel):
     rf_wavelength : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -1281,7 +1282,6 @@ class E_GunAttributes(TaoAttributesModel):
     rf_wavelength: float = Field(default=0.0, alias="RF_WAVELENGTH", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -1340,7 +1340,6 @@ class ECollimatorAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -1395,7 +1394,6 @@ class ECollimatorAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -1452,7 +1450,6 @@ class ELSeparatorAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -1504,7 +1501,6 @@ class ELSeparatorAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -1566,7 +1562,6 @@ class EM_FieldAttributes(TaoAttributesModel):
     rf_wavelength : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -1622,7 +1617,6 @@ class EM_FieldAttributes(TaoAttributesModel):
     rf_wavelength: float = Field(default=0.0, alias="RF_WAVELENGTH", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -1985,7 +1979,6 @@ class HKickerAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -2032,7 +2025,6 @@ class HKickerAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -2088,7 +2080,6 @@ class InstrumentAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_calib : float
     tilt_tot : float
@@ -2152,7 +2143,6 @@ class InstrumentAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_calib: float = Field(default=0.0, alias="TILT_CALIB", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
@@ -2219,7 +2209,6 @@ class KickerAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -2272,7 +2261,6 @@ class KickerAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -2351,7 +2339,6 @@ class LcavityAttributes(TaoAttributesModel):
     rf_wavelength : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -2428,7 +2415,6 @@ class LcavityAttributes(TaoAttributesModel):
     rf_wavelength: float = Field(default=0.0, alias="RF_WAVELENGTH", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -2800,7 +2786,6 @@ class MonitorAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_calib : float
     tilt_tot : float
@@ -2864,7 +2849,6 @@ class MonitorAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_calib: float = Field(default=0.0, alias="TILT_CALIB", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
@@ -3084,7 +3068,6 @@ class OctupoleAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -3137,7 +3120,6 @@ class OctupoleAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -3468,7 +3450,6 @@ class PipeAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_calib : float
     tilt_tot : float
@@ -3532,7 +3513,6 @@ class PipeAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_calib: float = Field(default=0.0, alias="TILT_CALIB", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
@@ -3602,7 +3582,6 @@ class QuadrupoleAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -3657,7 +3636,6 @@ class QuadrupoleAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -3738,7 +3716,6 @@ class RCollimatorAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -3793,7 +3770,6 @@ class RCollimatorAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -3866,7 +3842,6 @@ class RFCavityAttributes(TaoAttributesModel):
     rf_wavelength : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -3934,7 +3909,6 @@ class RFCavityAttributes(TaoAttributesModel):
     rf_wavelength: float = Field(default=0.0, alias="RF_WAVELENGTH", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -3993,7 +3967,6 @@ class Sad_MultAttributes(TaoAttributesModel):
     rho : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -4048,7 +4021,6 @@ class Sad_MultAttributes(TaoAttributesModel):
     rho: float = Field(default=0.0, alias="RHO", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -4135,7 +4107,6 @@ class SBendAttributes(TaoAttributesModel):
     roll_tot : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     units : dict[str, str]
         Per-attribute unit information.
     vkick : float
@@ -4215,7 +4186,6 @@ class SBendAttributes(TaoAttributesModel):
     roll_tot: float = Field(default=0.0, alias="ROLL_TOT", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     units: dict[str, str] = Field(
         default=None, description="Per-attribute unit information.", alias="units", frozen=True
     )
@@ -4270,7 +4240,6 @@ class SextupoleAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -4323,7 +4292,6 @@ class SextupoleAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -4382,7 +4350,6 @@ class Sol_QuadAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -4437,7 +4404,6 @@ class Sol_QuadAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -4496,7 +4462,6 @@ class SolenoidAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -4551,7 +4516,6 @@ class SolenoidAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -4680,7 +4644,6 @@ class Thick_MultipoleAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -4729,7 +4692,6 @@ class Thick_MultipoleAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -4781,7 +4743,6 @@ class VKickerAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -4828,7 +4789,6 @@ class VKickerAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(
@@ -4892,7 +4852,6 @@ class WigglerAttributes(TaoAttributesModel):
     ref_time_start : float
     slave_status : str
     spin_fringe_on : bool
-    static_linear_map : bool
     tilt : float
     tilt_tot : float
     units : dict[str, str]
@@ -4955,7 +4914,6 @@ class WigglerAttributes(TaoAttributesModel):
     ref_time_start: float = Field(default=0.0, alias="REF_TIME_START", frozen=True)
     slave_status: str = Field(default="", frozen=True)
     spin_fringe_on: bool = Field(default=False, alias="SPIN_FRINGE_ON", frozen=True)
-    static_linear_map: bool = Field(default=False, alias="STATIC_LINEAR_MAP", frozen=True)
     tilt: float = Field(default=0.0, alias="TILT", frozen=True)
     tilt_tot: float = Field(default=0.0, alias="TILT_TOT", frozen=True)
     units: dict[str, str] = Field(

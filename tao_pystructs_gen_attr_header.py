@@ -52,7 +52,7 @@ def _check_equality(obj1: Any, obj2: Any) -> bool:
                 getattr(obj1, attr),
                 getattr(obj2, attr),
             )
-            for attr, fld in obj1.model_fields.items()
+            for attr, fld in type(obj1).model_fields.items()
             if not fld.exclude
         )
 
@@ -149,7 +149,7 @@ class TaoAttributesModel(
         """Names of all 'settable' (modifiable) fields."""
         return [
             attr
-            for attr, field_info in self.model_fields.items()
+            for attr, field_info in type(self).model_fields.items()
             if not field_info.frozen and attr not in {"key"}
         ]
 
@@ -232,7 +232,7 @@ class TaoAttributesModel(
             if attr in self._tao_skip_if_0_ and value == 0:
                 continue
 
-            fld = self.model_fields[attr]
+            fld = type(self).model_fields[attr]
             name = fld.serialization_alias or attr
             if index is None:
                 cmds.append(f"set element {ele_id} {name} = {value}")
