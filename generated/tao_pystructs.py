@@ -1280,6 +1280,8 @@ class ElementHead(TaoModel):
     ----------
     alias : str
         Another name.
+    descrip : str
+        Description string.
     has_ab_multipoles : bool
     has_ac_kick : bool
     has_control : bool
@@ -1325,6 +1327,7 @@ class ElementHead(TaoModel):
     _tao_command_default_args_: ClassVar[dict[str, Any]] = {}
 
     alias: str = Field(default="", description="Another name.")
+    descrip: str = Field(default="", description="Description string.")
     has_ab_multipoles: bool = Field(default=False, alias="has#ab_multipoles", frozen=True)
     has_ac_kick: bool = Field(default=False, alias="has#ac_kick", frozen=True)
     has_control: bool = Field(default=False, alias="has#control", frozen=True)
